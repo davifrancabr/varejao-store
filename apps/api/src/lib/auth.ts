@@ -1,12 +1,12 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { admin as adminPlugin, bearer } from "better-auth/plugins";
+import { betterAuth } from "better-auth";
 import { ac, roles } from "@varejao-store/contracts/auth";
 import type { Database } from "@varejao-store/db";
 import * as schema from "@varejao-store/db/schema";
-import { betterAuth } from "better-auth";
-import { admin as adminPlugin, bearer } from "better-auth/plugins";
 import { v7 as uuidv7 } from "uuid";
 
-import type { Env } from "../env";
+import type { Env } from "../env.js";
 
 type AuthEnv = Pick<Env, "BETTER_AUTH_SECRET" | "BETTER_AUTH_URL" | "CORS_ORIGINS">;
 

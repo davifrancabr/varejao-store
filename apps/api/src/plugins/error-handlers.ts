@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 
-import { toProblemDetails } from "../lib/problem-details";
+import { toProblemDetails } from "../lib/problem-details.js";
 
 export function registerErrorHandlers(app: FastifyInstance): void {
   app.setErrorHandler((error, request, reply) => {

@@ -2,8 +2,8 @@ import { isStaffRole, roleHasPermission, type AppPermission } from "@varejao-sto
 import { fromNodeHeaders } from "better-auth/node";
 import type { FastifyRequest } from "fastify";
 
-import type { Auth } from "./auth";
-import { forbidden, unauthenticated } from "./errors";
+import type { Auth } from "./auth.js";
+import { forbidden, unauthenticated } from "./errors.js";
 
 export async function resolveSession(auth: Auth, request: FastifyRequest) {
   return auth.api.getSession({

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { userRoles } from "./access";
+import { userRoles } from "./access.js";
 
 export const sessionUserSchema = z.object({
   id: z.uuid(),

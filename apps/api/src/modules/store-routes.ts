@@ -1,7 +1,7 @@
 import { sessionUserSchema } from "@varejao-store/contracts/auth";
 import type { FastifyPluginAsync } from "fastify";
 
-import { requireSession } from "../lib/auth-guards";
+import { requireSession } from "../lib/auth-guards.js";
 
 export const storeRoutes: FastifyPluginAsync = async (app) => {
   app.get("/v1/store/me", async (request) => {

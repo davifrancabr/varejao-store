@@ -1,7 +1,7 @@
 import { fromNodeHeaders } from "better-auth/node";
 import type { FastifyPluginAsync } from "fastify";
 
-import type { Env } from "../env";
+import type { Env } from "../env.js";
 
 export const authRoutes: FastifyPluginAsync<{ env: Env }> = async (app, { env }) => {
   app.route({
