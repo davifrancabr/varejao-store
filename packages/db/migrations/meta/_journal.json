@@ -22,6 +22,20 @@
       "when": 1796492152733,
       "tag": "0002_auth_role_and_audit_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796501135646,
+      "tag": "0003_catalog_stock",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796501316471,
+      "tag": "0004_catalog_stock_guards",
+      "breakpoints": true
     }
   ]
 }
