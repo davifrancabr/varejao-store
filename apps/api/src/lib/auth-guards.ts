@@ -1,13 +1,13 @@
-import { isStaffRole, roleHasPermission, type AppPermission } from "@varejao-store/contracts/auth";
-import { fromNodeHeaders } from "better-auth/node";
-import type { FastifyRequest } from "fastify";
+import { isStaffRole, roleHasPermission, type AppPermission } from '@varejao-store/contracts/auth';
+import { fromNodeHeaders } from 'better-auth/node';
+import type { FastifyRequest } from 'fastify';
 
-import type { Auth } from "./auth.js";
-import { forbidden, unauthenticated } from "./errors.js";
+import type { Auth } from './auth';
+import { forbidden, unauthenticated } from './errors';
 
 export async function resolveSession(auth: Auth, request: FastifyRequest) {
   return auth.api.getSession({
-    headers: fromNodeHeaders(request.headers),
+    headers: fromNodeHeaders(request.headers)
   });
 }
 
@@ -24,7 +24,7 @@ export async function requireSession(auth: Auth, request: FastifyRequest) {
 export async function requireStaff(auth: Auth, request: FastifyRequest) {
   const session = await requireSession(auth, request);
 
-  const role = session.user.role ?? "";
+  const role = session.user.role ?? '';
 
   if (!isStaffRole(role)) {
     throw forbidden();
@@ -36,11 +36,11 @@ export async function requireStaff(auth: Auth, request: FastifyRequest) {
 export async function requirePermission(
   auth: Auth,
   request: FastifyRequest,
-  permission: AppPermission,
+  permission: AppPermission
 ) {
   const session = await requireStaff(auth, request);
 
-  if (!roleHasPermission(session.user.role ?? "", permission)) {
+  if (!roleHasPermission(session.user.role ?? '', permission)) {
     throw forbidden();
   }
 

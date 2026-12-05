@@ -1,12 +1,12 @@
-import { defineConfig } from "tsup";
+import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ["src/server.ts"],
-  format: ["esm"],
-  target: "node24",
-  outDir: "dist",
+  entry: ['src/server.ts'],
+  format: ['esm'],
+  target: 'esnext',
+  outDir: 'dist',
   clean: true,
   sourcemap: true,
   splitting: false,
-  noExternal: ["@varejao-store/contracts", "@varejao-store/db"],
+  noExternal: ['@varejao-store/contracts', '@varejao-store/db']
 });

@@ -1,13 +1,13 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const errorCodeSchema = z.enum([
-  "VALIDATION_ERROR",
-  "UNAUTHENTICATED",
-  "FORBIDDEN",
-  "NOT_FOUND",
-  "CONFLICT",
-  "RATE_LIMITED",
-  "INTERNAL_ERROR",
+  'VALIDATION_ERROR',
+  'UNAUTHENTICATED',
+  'FORBIDDEN',
+  'NOT_FOUND',
+  'CONFLICT',
+  'RATE_LIMITED',
+  'INTERNAL_ERROR'
 ]);
 
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
@@ -15,7 +15,7 @@ export type ErrorCode = z.infer<typeof errorCodeSchema>;
 export const fieldErrorSchema = z.object({
   field: z.string(),
   code: z.string(),
-  message: z.string(),
+  message: z.string()
 });
 
 export type FieldError = z.infer<typeof fieldErrorSchema>;
@@ -32,7 +32,7 @@ export const problemDetailsSchema = z.object({
   instance: z.string().optional(),
   code: z.string().min(1),
   errors: z.array(fieldErrorSchema).optional(),
-  traceId: z.string().optional(),
+  traceId: z.string().optional()
 });
 
 export type ProblemDetails = z.infer<typeof problemDetailsSchema>;

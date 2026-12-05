@@ -1,8 +1,8 @@
-import type { Database } from "@varejao-store/db";
+import type { Database } from '@varejao-store/db';
 
-import type { Auth } from "../lib/auth.js";
+import type { Auth } from '../lib/auth';
 
-declare module "fastify" {
+declare module 'fastify' {
   interface FastifyInstance {
     auth: Auth;
     db: Database;

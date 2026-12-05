@@ -1,68 +1,68 @@
-import { createProblem, type FieldError, type ProblemDetails } from "@varejao-store/contracts";
-import type { FastifyError } from "fastify";
-import { ZodError } from "zod";
+import { createProblem, type FieldError, type ProblemDetails } from '@varejao-store/contracts';
+import type { FastifyError } from 'fastify';
+import { ZodError } from 'zod';
 
-import { AppError } from "./errors.js";
+import { AppError } from './errors';
 
-const problemBaseUrl = "https://varejao.store/problems";
+const problemBaseUrl = 'https://varejao.store/problems';
 
 const titleByStatus: Record<number, string> = {
-  400: "Bad Request",
-  401: "Unauthorized",
-  403: "Forbidden",
-  404: "Not Found",
-  409: "Conflict",
-  422: "Unprocessable Entity",
-  429: "Too Many Requests",
-  500: "Internal Server Error",
+  400: 'Bad Request',
+  401: 'Unauthorized',
+  403: 'Forbidden',
+  404: 'Not Found',
+  409: 'Conflict',
+  422: 'Unprocessable Entity',
+  429: 'Too Many Requests',
+  500: 'Internal Server Error'
 };
 
 function titleFor(status: number): string {
-  return titleByStatus[status] ?? "Request failed";
+  return titleByStatus[status] ?? 'Request failed';
 }
 
 const codeByStatus: Record<number, string> = {
-  400: "VALIDATION_ERROR",
-  401: "UNAUTHENTICATED",
-  403: "FORBIDDEN",
-  404: "NOT_FOUND",
-  409: "CONFLICT",
-  422: "VALIDATION_ERROR",
-  429: "RATE_LIMITED",
-  500: "INTERNAL_ERROR",
+  400: 'VALIDATION_ERROR',
+  401: 'UNAUTHENTICATED',
+  403: 'FORBIDDEN',
+  404: 'NOT_FOUND',
+  409: 'CONFLICT',
+  422: 'VALIDATION_ERROR',
+  429: 'RATE_LIMITED',
+  500: 'INTERNAL_ERROR'
 };
 
 function fromZodError(error: ZodError): ProblemDetails {
-  const errors: FieldError[] = error.issues.map((issue) => ({
-    field: issue.path.map(String).join(".") || "body",
+  const errors: FieldError[] = error.issues.map(issue => ({
+    field: issue.path.map(String).join('.') || 'body',
     code: issue.code,
-    message: issue.message,
+    message: issue.message
   }));
 
   return createProblem({
     type: `${problemBaseUrl}/validation-error`,
     title: titleFor(400),
     status: 400,
-    code: "VALIDATION_ERROR",
-    detail: "The request payload is invalid.",
-    errors,
+    code: 'VALIDATION_ERROR',
+    detail: 'The request payload is invalid.',
+    errors
   });
 }
 
 function fromFastifyValidation(error: FastifyError): ProblemDetails {
-  const errors: FieldError[] = (error.validation ?? []).map((issue) => ({
-    field: issue.instancePath.replace(/^\//, "").replace(/\//g, ".") || "body",
+  const errors: FieldError[] = (error.validation ?? []).map(issue => ({
+    field: issue.instancePath.replace(/^\//, '').replace(/\//g, '.') || 'body',
     code: issue.keyword,
-    message: issue.message ?? "Invalid value",
+    message: issue.message ?? 'Invalid value'
   }));
 
   return createProblem({
     type: `${problemBaseUrl}/validation-error`,
     title: titleFor(400),
     status: 400,
-    code: "VALIDATION_ERROR",
-    detail: "The request payload is invalid.",
-    errors,
+    code: 'VALIDATION_ERROR',
+    detail: 'The request payload is invalid.',
+    errors
   });
 }
 
@@ -75,7 +75,7 @@ export function toProblemDetails(error: unknown, traceId: string): ProblemDetail
       code: error.code,
       detail: error.message,
       errors: error.errors,
-      traceId,
+      traceId
     });
   }
 
@@ -90,11 +90,11 @@ export function toProblemDetails(error: unknown, traceId: string): ProblemDetail
   }
 
   if (
-    typeof fastifyError.statusCode === "number" &&
+    typeof fastifyError.statusCode === 'number' &&
     fastifyError.statusCode >= 400 &&
     fastifyError.statusCode < 500
   ) {
-    const code = codeByStatus[fastifyError.statusCode] ?? "REQUEST_ERROR";
+    const code = codeByStatus[fastifyError.statusCode] ?? 'REQUEST_ERROR';
 
     return createProblem({
       type: `${problemBaseUrl}/${code.toLowerCase()}`,
@@ -102,7 +102,7 @@ export function toProblemDetails(error: unknown, traceId: string): ProblemDetail
       status: fastifyError.statusCode,
       code,
       detail: fastifyError.message,
-      traceId,
+      traceId
     });
   }
 
@@ -110,9 +110,9 @@ export function toProblemDetails(error: unknown, traceId: string): ProblemDetail
     type: `${problemBaseUrl}/internal-error`,
     title: titleFor(500),
     status: 500,
-    code: "INTERNAL_ERROR",
-    detail: "An unexpected error occurred.",
-    traceId,
+    code: 'INTERNAL_ERROR',
+    detail: 'An unexpected error occurred.',
+    traceId
   });
 }
 

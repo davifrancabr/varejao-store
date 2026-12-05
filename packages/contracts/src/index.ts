@@ -1,3 +1,3 @@
-export * from "./auth/index.js";
-export * from "./common/index.js";
-export * from "./errors/index.js";
+export * from './auth/index';
+export * from './common/index';
+export * from './errors/index';

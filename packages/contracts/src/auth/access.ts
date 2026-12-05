@@ -1,5 +1,5 @@
-import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
-import { createAccessControl } from "better-auth/plugins/access";
+import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
+import { createAccessControl } from 'better-auth/plugins/access';
 
 /**
  * Single source of truth for role permissions.
@@ -9,12 +9,12 @@ import { createAccessControl } from "better-auth/plugins/access";
  */
 export const statement = {
   ...defaultStatements,
-  product: ["create", "read", "update", "archive"],
-  stock: ["read", "adjust", "transfer", "count"],
-  order: ["read", "update-status", "cancel", "ship"],
-  refund: ["create"],
-  customer: ["read"],
-  report: ["read"],
+  product: ['create', 'read', 'update', 'archive'],
+  stock: ['read', 'adjust', 'transfer', 'count'],
+  order: ['read', 'update-status', 'cancel', 'ship'],
+  refund: ['create'],
+  customer: ['read'],
+  report: ['read']
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -28,7 +28,7 @@ export const admin = ac.newRole({
   order: [...statement.order],
   refund: [...statement.refund],
   customer: [...statement.customer],
-  report: [...statement.report],
+  report: [...statement.report]
 });
 
 export const manager = ac.newRole({
@@ -37,19 +37,19 @@ export const manager = ac.newRole({
   order: [...statement.order],
   refund: [...statement.refund],
   customer: [...statement.customer],
-  report: [...statement.report],
+  report: [...statement.report]
 });
 
 export const stockClerk = ac.newRole({
-  product: ["read"],
-  stock: [...statement.stock],
+  product: ['read'],
+  stock: [...statement.stock]
 });
 
 export const sales = ac.newRole({
-  product: ["read"],
-  stock: ["read"],
-  order: ["read", "update-status", "cancel"],
-  customer: ["read"],
+  product: ['read'],
+  stock: ['read'],
+  order: ['read', 'update-status', 'cancel'],
+  customer: ['read']
 });
 
 export const roles = {
@@ -57,15 +57,15 @@ export const roles = {
   admin,
   manager,
   stock_clerk: stockClerk,
-  sales,
+  sales
 } as const;
 
 export type AppRole = keyof typeof roles;
 
-export const userRoles = ["customer", "admin", "manager", "stock_clerk", "sales"] as const;
+export const userRoles = ['customer', 'admin', 'manager', 'stock_clerk', 'sales'] as const;
 export type UserRole = (typeof userRoles)[number];
 
-export const staffRoles = ["admin", "manager", "stock_clerk", "sales"] as const;
+export const staffRoles = ['admin', 'manager', 'stock_clerk', 'sales'] as const;
 export type StaffRole = (typeof staffRoles)[number];
 
 export type AppPermission = {
