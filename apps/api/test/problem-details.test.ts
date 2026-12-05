@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { AppError } from "../src/lib/errors.js";
-import { toProblemDetails } from "../src/lib/problem-details.js";
+import { AppError } from "../src/lib/errors";
+import { toProblemDetails } from "../src/lib/problem-details";
 
 describe("toProblemDetails", () => {
   it("maps application errors to problem details", () => {

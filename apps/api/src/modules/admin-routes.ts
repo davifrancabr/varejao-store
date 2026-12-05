@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 
-import { requirePermission } from "../lib/auth-guards.js";
+import { requirePermission } from "../lib/auth-guards";
 
 export const adminRoutes: FastifyPluginAsync = async (app) => {
   app.get("/v1/admin/reports/overview", async (request) => {

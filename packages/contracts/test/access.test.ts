@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isStaffRole, roleHasPermission, roles } from "../src/auth/access.js";
+import { isStaffRole, roleHasPermission, roles } from "../src/auth/access";
 
 describe("role permissions", () => {
   it("gives admin the user-management permissions from the admin plugin", () => {
