@@ -2,7 +2,7 @@ import { createProblem, type FieldError, type ProblemDetails } from "@varejao-st
 import type { FastifyError } from "fastify";
 import { ZodError } from "zod";
 
-import { AppError } from "./errors.js";
+import { AppError } from "./errors";
 
 const problemBaseUrl = "https://varejao.store/problems";
 

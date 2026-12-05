@@ -10,8 +10,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { users } from "./auth.js";
-import { timestamps } from "./columns.js";
+import { users } from "./auth";
+import { timestamps } from "./columns";
 
 export const customerProfiles = pgTable("customer_profiles", {
   userId: text("user_id")

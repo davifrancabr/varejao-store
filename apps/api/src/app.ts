@@ -4,13 +4,13 @@ import { createDatabase } from "@varejao-store/db";
 import Fastify, { type FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
 
-import { loadEnv, type Env } from "./env.js";
-import { createAuth } from "./lib/auth.js";
-import { adminRoutes } from "./modules/admin-routes.js";
-import { authRoutes } from "./modules/auth-routes.js";
-import { healthRoutes } from "./modules/health-routes.js";
-import { storeRoutes } from "./modules/store-routes.js";
-import { registerErrorHandlers } from "./plugins/error-handlers.js";
+import { loadEnv, type Env } from "./env";
+import { createAuth } from "./lib/auth";
+import { adminRoutes } from "./modules/admin-routes";
+import { authRoutes } from "./modules/auth-routes";
+import { healthRoutes } from "./modules/health-routes";
+import { storeRoutes } from "./modules/store-routes";
+import { registerErrorHandlers } from "./plugins/error-handlers";
 
 const redactPaths = ["req.headers.authorization", "req.headers.cookie", "res.headers.set-cookie"];
 

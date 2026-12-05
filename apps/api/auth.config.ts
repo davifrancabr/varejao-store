@@ -1,7 +1,7 @@
 import { createDatabase } from "@varejao-store/db";
 import { config as loadDotenv } from "dotenv";
 
-import { createAuth } from "./src/lib/auth.js";
+import { createAuth } from "./src/lib/auth";
 
 loadDotenv({ path: [".env", "../../.env"], quiet: true });
 
