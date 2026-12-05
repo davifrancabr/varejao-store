@@ -7,10 +7,10 @@ import { randomUUID } from 'node:crypto';
 import { loadEnv, type Env } from './env';
 import { createAuth } from './lib/auth';
 import { adminRoutes } from './modules/admin-routes';
-import { adminCatalogRoutes } from './modules/catalog/routes';
-import { adminStockRoutes } from './modules/stock/routes';
 import { authRoutes } from './modules/auth-routes';
+import { adminCatalogRoutes } from './modules/catalog/routes';
 import { healthRoutes } from './modules/health-routes';
+import { adminStockRoutes } from './modules/stock/routes';
 import { storeRoutes } from './modules/store-routes';
 import { registerErrorHandlers } from './plugins/error-handlers';
 

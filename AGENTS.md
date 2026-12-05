@@ -124,7 +124,7 @@ pnpm --filter @varejao-store/api test
 
 - **Idioma:** código, identificadores, comentários e commits em **inglês**; texto de UI em **pt-BR** via i18n.
 - TypeScript estrito. Evite `any`; valide entradas externas (HTTP, webhook, env, arquivo) com Zod. Env é validada na inicialização (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`).
-- Prettier decide formatação. Commits em Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`), um assunto por commit.
+- Prettier decide formatação. Commits em Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`), um assunto por commit. Comite sempre que adicionar e/ou modificar algum código
 - Mudanças pequenas e focadas; não refatore código alheio à tarefa. Não adicione dependência sem justificar e fixe versões.
 - Se mudar API, atualize `packages/contracts` (e OpenAPI) antes de web/desktop. Se mudar plugins/campos do better-auth: `auth:generate` → revisar diff → migration. Se criar/mudar permissão, edite `packages/contracts/auth/access.ts` e a matriz de testes.
 - Roadmap: 0 Fundação → 1 Catálogo/estoque → 2 Vitrine → 3 Venda → 4 Operação → 5 Maturidade. Trabalhe na fase atual; não antecipe fases.
