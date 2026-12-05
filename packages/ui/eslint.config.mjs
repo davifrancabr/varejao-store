@@ -1,4 +1,4 @@
-import { config } from "@repo/eslint-config/react-internal";
+import { config } from "@varejao-store/eslint-config/react-internal";
 
 /** @type {import("eslint").Linter.Config} */
 export default config;

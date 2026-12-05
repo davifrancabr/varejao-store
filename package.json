@@ -5,15 +5,22 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "format": "prettier --write \"**/*.{ts,tsx,md,json,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,json,yaml,yml}\"",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @varejao-store/db db:generate",
+    "db:migrate": "pnpm --filter @varejao-store/db db:migrate",
+    "db:studio": "pnpm --filter @varejao-store/db db:studio",
+    "auth:generate": "pnpm --filter @varejao-store/api auth:generate",
+    "auth:create-admin": "pnpm --filter @varejao-store/api auth:create-admin"
   },
   "devDependencies": {
     "prettier": "3.9.6",
     "turbo": "^2.11.13",
     "typescript": "7.0.2"
   },
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=24"
   }
