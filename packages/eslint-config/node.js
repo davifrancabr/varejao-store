@@ -1,5 +1,5 @@
 import globals from "globals";
-import { config as baseConfig } from "./base";
+import { config as baseConfig } from "./base.js";
 
 /**
  * ESLint configuration for Node.js packages and applications.

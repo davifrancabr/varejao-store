@@ -1,7 +1,7 @@
 import { config } from "dotenv";
 
-import { buildApp } from "./app";
-import { loadEnv } from "./env";
+import { buildApp } from "./app.js";
+import { loadEnv } from "./env.js";
 
 config({ path: [".env", "../../.env"], quiet: true });
 

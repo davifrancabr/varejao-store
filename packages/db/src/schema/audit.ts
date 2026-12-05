@@ -1,6 +1,6 @@
 import { index, jsonb, pgTable, text } from "drizzle-orm/pg-core";
 
-import { timestamps, uuidPrimaryKey } from "./columns";
+import { timestamps, uuidPrimaryKey } from "./columns.js";
 
 export const auditLogs = pgTable(
   "audit_logs",

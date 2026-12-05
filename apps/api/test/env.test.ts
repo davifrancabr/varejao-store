@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loadEnv } from "../src/env";
+import { loadEnv } from "../src/env.js";
 
 const validEnv = {
   DATABASE_URL: "postgres://user:pass@localhost:5432/db",

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { buildApp } from "../src/app";
-import type { Env } from "../src/env";
+import { buildApp } from "../src/app.js";
+import type { Env } from "../src/env.js";
 
 const env: Env = {
   NODE_ENV: "test",
