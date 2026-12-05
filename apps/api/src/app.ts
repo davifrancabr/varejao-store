@@ -1,4 +1,5 @@
 import cors from '@fastify/cors';
+import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import { createDatabase } from '@varejao-store/db';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -11,6 +12,7 @@ import { authRoutes } from './modules/auth-routes';
 import { adminCatalogRoutes } from './modules/catalog/routes';
 import { healthRoutes } from './modules/health-routes';
 import { adminStockRoutes } from './modules/stock/routes';
+import { storefrontRoutes } from './modules/storefront/routes';
 import { storeRoutes } from './modules/store-routes';
 import { registerErrorHandlers } from './plugins/error-handlers';
 
@@ -43,6 +45,7 @@ export async function buildApp(env: Env = loadEnv()): Promise<FastifyInstance> {
   registerErrorHandlers(app);
 
   await app.register(helmet);
+  await app.register(cookie);
 
   await app.register(cors, {
     origin: env.CORS_ORIGINS,
@@ -72,6 +75,7 @@ export async function buildApp(env: Env = loadEnv()): Promise<FastifyInstance> {
   await app.register(authRoutes, { env });
   await app.register(healthRoutes);
   await app.register(storeRoutes);
+  await app.register(storefrontRoutes);
   await app.register(adminRoutes);
   await app.register(adminCatalogRoutes);
   await app.register(adminStockRoutes);

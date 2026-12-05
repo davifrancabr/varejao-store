@@ -36,6 +36,20 @@
       "when": 1796501316471,
       "tag": "0004_catalog_stock_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796502763589,
+      "tag": "0005_cart",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796502800221,
+      "tag": "0006_cart_guards",
+      "breakpoints": true
     }
   ]
 }
