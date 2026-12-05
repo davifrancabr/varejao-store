@@ -7,6 +7,8 @@ import { randomUUID } from 'node:crypto';
 import { loadEnv, type Env } from './env';
 import { createAuth } from './lib/auth';
 import { adminRoutes } from './modules/admin-routes';
+import { adminCatalogRoutes } from './modules/catalog/routes';
+import { adminStockRoutes } from './modules/stock/routes';
 import { authRoutes } from './modules/auth-routes';
 import { healthRoutes } from './modules/health-routes';
 import { storeRoutes } from './modules/store-routes';
@@ -71,6 +73,8 @@ export async function buildApp(env: Env = loadEnv()): Promise<FastifyInstance> {
   await app.register(healthRoutes);
   await app.register(storeRoutes);
   await app.register(adminRoutes);
+  await app.register(adminCatalogRoutes);
+  await app.register(adminStockRoutes);
 
   return app;
 }
