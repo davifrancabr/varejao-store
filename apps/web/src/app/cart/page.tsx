@@ -31,7 +31,7 @@ async function getCart(): Promise<CartResponse | null> {
   const cookieStore = await cookies();
   const cookieHeader = cookieStore
     .getAll()
-    .map((c) => `${c.name}=${c.value}`)
+    .map(c => `${c.name}=${c.value}`)
     .join('; ');
 
   try {
@@ -64,7 +64,7 @@ export default async function CartPage() {
       ) : (
         <>
           <div className="cart-list">
-            {cart.items.map((item) => (
+            {cart.items.map(item => (
               <article className="cart-item" key={item.variantId}>
                 <div className="stack" style={{ gap: 6 }}>
                   <Link href={`/products/${item.productSlug}`}>

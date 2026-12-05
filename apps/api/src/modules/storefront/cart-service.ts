@@ -127,7 +127,7 @@ async function loadCartResponse(db: Db, cart: CartRow): Promise<Cart> {
     );
 
   const variantIds = rows.map(r => r.variantId);
-  const productIds = rows.map((r) => r.productId);
+  const productIds = rows.map(r => r.productId);
   const imageRows =
     variantIds.length === 0
       ? []
@@ -153,7 +153,8 @@ async function loadCartResponse(db: Db, cart: CartRow): Promise<Cart> {
   for (const img of imageRows) {
     const url = mapImageUrl(img.storageKey);
     if (img.variantId && !imageByVariant.has(img.variantId)) imageByVariant.set(img.variantId, url);
-    if (!img.variantId && !imageByProduct.has(img.productId)) imageByProduct.set(img.productId, url);
+    if (!img.variantId && !imageByProduct.has(img.productId))
+      imageByProduct.set(img.productId, url);
   }
 
   const items = rows.map(row => {
@@ -262,7 +263,13 @@ export async function addCartItem(
       .where(eq(productVariants.id, input.variantId))
       .limit(1);
 
-    if (!variant || variant.deletedAt || !variant.isActive || variant.productDeletedAt || variant.productStatus !== 'active') {
+    if (
+      !variant ||
+      variant.deletedAt ||
+      !variant.isActive ||
+      variant.productDeletedAt ||
+      variant.productStatus !== 'active'
+    ) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Variant is not available');
     }
 
@@ -357,11 +364,14 @@ export async function mergeGuestCartIntoCustomer(
   return (db as Database).transaction(async tx => {
     const guest = await getActiveCartByGuestToken(tx, guestToken);
     if (!guest) {
-      const customerCart = (await getActiveCartByCustomer(tx, customerId)) ?? (await createCustomerCart(tx, customerId));
+      const customerCart =
+        (await getActiveCartByCustomer(tx, customerId)) ??
+        (await createCustomerCart(tx, customerId));
       return loadCartResponse(tx, customerCart);
     }
 
-    const customerCart = (await getActiveCartByCustomer(tx, customerId)) ?? (await createCustomerCart(tx, customerId));
+    const customerCart =
+      (await getActiveCartByCustomer(tx, customerId)) ?? (await createCustomerCart(tx, customerId));
 
     const guestItems = await tx
       .select({ variantId: cartItems.variantId, quantity: cartItems.quantity })
@@ -379,7 +389,9 @@ export async function mergeGuestCartIntoCustomer(
         await tx
           .update(cartItems)
           .set({ quantity: nextQty })
-          .where(and(eq(cartItems.cartId, customerCart.id), eq(cartItems.variantId, item.variantId)));
+          .where(
+            and(eq(cartItems.cartId, customerCart.id), eq(cartItems.variantId, item.variantId))
+          );
       } else {
         await tx.insert(cartItems).values({
           cartId: customerCart.id,
@@ -389,7 +401,10 @@ export async function mergeGuestCartIntoCustomer(
       }
     }
 
-    await tx.update(carts).set({ status: 'converted', guestTokenHash: null }).where(eq(carts.id, guest.id));
+    await tx
+      .update(carts)
+      .set({ status: 'converted', guestTokenHash: null })
+      .where(eq(carts.id, guest.id));
     const [fresh] = await tx.select().from(carts).where(eq(carts.id, customerCart.id)).limit(1);
     return loadCartResponse(tx, fresh ?? customerCart);
   });
@@ -417,5 +432,3 @@ export function readGuestToken(cookieHeader: string | undefined): string | null 
   }
   return null;
 }
-
-

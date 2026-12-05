@@ -8,14 +8,17 @@ async function proxy(request: Request, variantId: string, method: 'PATCH' | 'DEL
   const body = method === 'PATCH' ? await request.text() : undefined;
   const cookie = request.headers.get('cookie') ?? '';
 
-  const response = await fetch(`${getApiBaseUrl()}/v1/store/cart/items/${encodeURIComponent(variantId)}`, {
-    method,
-    headers: {
-      'content-type': 'application/json',
-      ...(cookie ? { cookie } : {})
-    },
-    body
-  });
+  const response = await fetch(
+    `${getApiBaseUrl()}/v1/store/cart/items/${encodeURIComponent(variantId)}`,
+    {
+      method,
+      headers: {
+        'content-type': 'application/json',
+        ...(cookie ? { cookie } : {})
+      },
+      body
+    }
+  );
 
   const data = await response.text();
   const next = new NextResponse(data, {

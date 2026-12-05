@@ -30,7 +30,9 @@ async function getCategoryIdBySlug(db: Database, slug: string): Promise<string |
   const [row] = await db
     .select({ id: categories.id })
     .from(categories)
-    .where(and(eq(categories.slug, slug), eq(categories.isActive, true), isNull(categories.deletedAt)))
+    .where(
+      and(eq(categories.slug, slug), eq(categories.isActive, true), isNull(categories.deletedAt))
+    )
     .limit(1);
   return row?.id ?? null;
 }
@@ -68,7 +70,9 @@ export async function listStorefrontProducts(db: Database, query: StorefrontProd
 
   if (query.search) {
     const pattern = `%${query.search}%`;
-    conditions.push(sql`(${products.name} ilike ${pattern} or ${products.description} ilike ${pattern})`);
+    conditions.push(
+      sql`(${products.name} ilike ${pattern} or ${products.description} ilike ${pattern})`
+    );
   }
 
   if (query.brand) {
@@ -104,8 +108,9 @@ export async function listStorefrontProducts(db: Database, query: StorefrontProd
       brandSlug: brands.slug,
       minPriceCents: sql<number | null>`min(${productVariants.priceCents})`.mapWith(Number),
       maxPriceCents: sql<number | null>`max(${productVariants.priceCents})`.mapWith(Number),
-      compareAtPriceCents:
-        sql<number | null>`max(${productVariants.compareAtPriceCents})`.mapWith(Number),
+      compareAtPriceCents: sql<number | null>`max(${productVariants.compareAtPriceCents})`.mapWith(
+        Number
+      ),
       currency: sql<string>`coalesce(min(${productVariants.currency}), 'BRL')`,
       availableQuantity:
         sql<number>`coalesce(sum(greatest(${stockLevels.onHand} - ${stockLevels.reserved}, 0)), 0)`.mapWith(
@@ -138,9 +143,17 @@ export async function listStorefrontProducts(db: Database, query: StorefrontProd
       ...(query.sort === 'name_asc'
         ? [asc(products.name), desc(products.createdAt), desc(products.id)]
         : query.sort === 'price_asc'
-          ? [asc(sql`min(${productVariants.priceCents})`), desc(products.createdAt), desc(products.id)]
+          ? [
+              asc(sql`min(${productVariants.priceCents})`),
+              desc(products.createdAt),
+              desc(products.id)
+            ]
           : query.sort === 'price_desc'
-            ? [desc(sql`min(${productVariants.priceCents})`), desc(products.createdAt), desc(products.id)]
+            ? [
+                desc(sql`min(${productVariants.priceCents})`),
+                desc(products.createdAt),
+                desc(products.id)
+              ]
             : [desc(products.createdAt), desc(products.id)])
     )
     .limit(query.limit + 1);

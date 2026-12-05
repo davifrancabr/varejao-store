@@ -47,7 +47,11 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const ctx = await cartContext(app, request);
     const result = await cartService.getCart(app.db, ctx);
     if (result.guestToken) {
-      reply.setCookie(cartService.cartCookie.name, result.guestToken, cartService.cartCookie.options);
+      reply.setCookie(
+        cartService.cartCookie.name,
+        result.guestToken,
+        cartService.cartCookie.options
+      );
     }
     return reply.send({ cart: result.cart });
   });
@@ -57,7 +61,11 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const body = parseWith(addCartItemSchema, request.body);
     const result = await cartService.addCartItem(app.db, ctx, body);
     if (result.guestToken) {
-      reply.setCookie(cartService.cartCookie.name, result.guestToken, cartService.cartCookie.options);
+      reply.setCookie(
+        cartService.cartCookie.name,
+        result.guestToken,
+        cartService.cartCookie.options
+      );
     }
     return reply.status(201).send({ cart: result.cart });
   });
@@ -68,7 +76,11 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const body = parseWith(updateCartItemSchema, request.body);
     const result = await cartService.updateCartItem(app.db, ctx, variantId, body.quantity);
     if (result.guestToken) {
-      reply.setCookie(cartService.cartCookie.name, result.guestToken, cartService.cartCookie.options);
+      reply.setCookie(
+        cartService.cartCookie.name,
+        result.guestToken,
+        cartService.cartCookie.options
+      );
     }
     return reply.send({ cart: result.cart });
   });
@@ -78,7 +90,11 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const { variantId } = parseWith(variantParams, request.params);
     const result = await cartService.removeCartItem(app.db, ctx, variantId);
     if (result.guestToken) {
-      reply.setCookie(cartService.cartCookie.name, result.guestToken, cartService.cartCookie.options);
+      reply.setCookie(
+        cartService.cartCookie.name,
+        result.guestToken,
+        cartService.cartCookie.options
+      );
     }
     return reply.send({ cart: result.cart });
   });
@@ -103,7 +119,11 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
       const result = await cartService.getCart(app.db, ctx);
       return reply.send({ cart: result.cart });
     }
-    const cart = await cartService.mergeGuestCartIntoCustomer(app.db, session.user.id as string, guestToken);
+    const cart = await cartService.mergeGuestCartIntoCustomer(
+      app.db,
+      session.user.id as string,
+      guestToken
+    );
     reply.clearCookie(cartService.cartCookie.name, { path: '/' });
     return reply.send({ cart });
   });

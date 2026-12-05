@@ -3,13 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
-export function CartItemControls({
-  variantId,
-  quantity
-}: {
-  variantId: string;
-  quantity: number;
-}) {
+export function CartItemControls({ variantId, quantity }: { variantId: string; quantity: number }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -31,14 +25,29 @@ export function CartItemControls({
   return (
     <div className="stack" style={{ gap: 6, alignItems: 'flex-end' }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button className="button secondary" type="button" disabled={isPending} onClick={() => update(quantity - 1)}>
+        <button
+          className="button secondary"
+          type="button"
+          disabled={isPending}
+          onClick={() => update(quantity - 1)}
+        >
           -
         </button>
         <span>{quantity}</span>
-        <button className="button secondary" type="button" disabled={isPending} onClick={() => update(quantity + 1)}>
+        <button
+          className="button secondary"
+          type="button"
+          disabled={isPending}
+          onClick={() => update(quantity + 1)}
+        >
           +
         </button>
-        <button className="button secondary" type="button" disabled={isPending} onClick={() => update(0)}>
+        <button
+          className="button secondary"
+          type="button"
+          disabled={isPending}
+          onClick={() => update(0)}
+        >
           Remover
         </button>
       </div>

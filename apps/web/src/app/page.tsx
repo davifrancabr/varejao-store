@@ -40,7 +40,7 @@ export default async function HomePage({ searchParams }: Props) {
           Categoria
           <select name="category" defaultValue={query.category ?? ''}>
             <option value="">Todas</option>
-            {categoriesResult.items.map((category) => (
+            {categoriesResult.items.map(category => (
               <option key={category.id} value={category.slug}>
                 {category.name}
               </option>
@@ -64,17 +64,20 @@ export default async function HomePage({ searchParams }: Props) {
       <h2 className="section-title">Vitrine</h2>
       {productsResult.items.length === 0 ? (
         <div className="empty">
-          Nenhum produto encontrado. Se a API estiver rodando e o catálogo tiver produtos ativos, eles
-          aparecem aqui.
+          Nenhum produto encontrado. Se a API estiver rodando e o catálogo tiver produtos ativos,
+          eles aparecem aqui.
         </div>
       ) : (
         <div className="grid">
-          {productsResult.items.map((product) => (
+          {productsResult.items.map(product => (
             <Link className="card" href={`/products/${product.slug}`} key={product.id}>
               <div className="card-media">
                 {product.primaryImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={product.primaryImage.url} alt={product.primaryImage.altText ?? product.name} />
+                  <img
+                    src={product.primaryImage.url}
+                    alt={product.primaryImage.altText ?? product.name}
+                  />
                 ) : (
                   <span>Sem imagem</span>
                 )}

@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: Props) {
 
   const mainImage = product.images[0];
   const defaultVariant =
-    product.variants.find((variant) => variant.availableQuantity > 0) ?? product.variants[0];
+    product.variants.find(variant => variant.availableQuantity > 0) ?? product.variants[0];
 
   return (
     <div className="stack">
@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: Props) {
           </span>
           {defaultVariant ? (
             <AddToCartForm
-              variants={product.variants.map((variant) => ({
+              variants={product.variants.map(variant => ({
                 id: variant.id,
                 name: variant.name,
                 availableQuantity: variant.availableQuantity,

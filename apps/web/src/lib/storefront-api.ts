@@ -10,7 +10,7 @@ async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T>
   const cookieStore = await cookies();
   const cookieHeader = cookieStore
     .getAll()
-    .map((c) => `${c.name}=${c.value}`)
+    .map(c => `${c.name}=${c.value}`)
     .join('; ');
 
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
@@ -72,14 +72,16 @@ export async function listProducts(searchParams: Record<string, string | undefin
 }
 
 export async function getProduct(slug: string) {
-  return apiFetch<{ product: StorefrontProductDetail }>(`/v1/store/products/${encodeURIComponent(slug)}`, {
-    revalidate: 60
-  });
+  return apiFetch<{ product: StorefrontProductDetail }>(
+    `/v1/store/products/${encodeURIComponent(slug)}`,
+    {
+      revalidate: 60
+    }
+  );
 }
 
 export async function listCategories() {
-  return apiFetch<{ items: { id: string; name: string; slug: string; description: string | null }[] }>(
-    '/v1/store/categories',
-    { revalidate: 300 }
-  );
+  return apiFetch<{
+    items: { id: string; name: string; slug: string; description: string | null }[];
+  }>('/v1/store/categories', { revalidate: 300 });
 }

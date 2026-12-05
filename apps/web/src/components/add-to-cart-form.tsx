@@ -26,7 +26,7 @@ export function AddToCartForm({
   const [message, setMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const selected = variants.find((variant) => variant.id === variantId) ?? variants[0];
+  const selected = variants.find(variant => variant.id === variantId) ?? variants[0];
   const canBuy = (selected?.availableQuantity ?? 0) > 0;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -57,10 +57,10 @@ export function AddToCartForm({
           <span className="muted">Variação</span>
           <select
             value={variantId}
-            onChange={(event) => setVariantId(event.target.value)}
+            onChange={event => setVariantId(event.target.value)}
             style={{ padding: 10, borderRadius: 10, border: '1px solid var(--line)' }}
           >
-            {variants.map((variant) => (
+            {variants.map(variant => (
               <option key={variant.id} value={variant.id} disabled={variant.availableQuantity <= 0}>
                 {variant.name} - {formatMoney(variant.priceCents, variant.currency)}
                 {variant.availableQuantity <= 0 ? ' (indisponível)' : ''}
@@ -77,7 +77,7 @@ export function AddToCartForm({
           min={1}
           max={99}
           value={quantity}
-          onChange={(event) => setQuantity(Number(event.target.value || 1))}
+          onChange={event => setQuantity(Number(event.target.value || 1))}
           style={{ padding: 10, borderRadius: 10, border: '1px solid var(--line)' }}
         />
       </label>
