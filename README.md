@@ -1,159 +1,93 @@
-# Turborepo starter
+# Varejão Store
 
-This Turborepo starter is maintained by the Turborepo core team.
+Monorepo da loja Varejão. A fase 0 (Fundação) entrega a API, o schema base do banco, a autenticação/autorização e a CI. Catálogo, estoque, vitrine, vendas e operação entram nas próximas fases.
 
-## Using this example
+A fonte das decisões de arquitetura é [`docs/arquitetura_loja.pdf`](./docs/arquitetura_loja.pdf) e as convenções de engenharia estão em [`AGENTS.md`](./AGENTS.md).
 
-Run the following command:
+## Stack
 
-```sh
-npx create-turbo@latest
-```
+- **API:** Fastify 5, Zod 4, Drizzle ORM, better-auth (plugin admin + bearer)
+- **Banco:** PostgreSQL 18 (usa `uuidv7()` nativo)
+- **Ferramentas:** pnpm 12, Turborepo, TypeScript, ESLint, Prettier, Vitest
+- **Futuro:** loja web em Next.js (`apps/web`) e back-office em Tauri 2 (`apps/desktop`)
 
-## What's inside?
+## Requisitos
 
-This Turborepo includes the following packages/apps:
+- Node.js >= 24
+- pnpm 12 (`corepack enable` ou instalação global)
+- Docker (para o Postgres local)
 
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Setup local
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm install
+cp .env.example .env
+
+# gere um segredo real e cole em BETTER_AUTH_SECRET
+pnpm dlx auth@latest secret
+
+docker compose -f infra/docker-compose.yml up -d
+pnpm db:migrate
+
+pnpm dev
 ```
 
-Without global `turbo`, use your package manager:
+A API sobe em `http://localhost:3001`. Verifique com `GET /v1/health`.
+
+### Primeiro administrador
+
+O primeiro admin é criado por CLI, não por cadastro público:
 
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+pnpm auth:create-admin --email admin@example.com --password 'senha-forte' --name 'Admin'
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Depois disso, funcionários só podem ser criados por um `admin`.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## Scripts
 
-```sh
-turbo build --filter=docs
+| Comando                  | O que faz                        |
+| ------------------------ | -------------------------------- |
+| `pnpm dev`               | API em modo watch                |
+| `pnpm build`             | Build da API                     |
+| `pnpm lint`              | ESLint em todos os pacotes       |
+| `pnpm check-types`       | TypeScript em todos os pacotes   |
+| `pnpm test`              | Vitest em todos os pacotes       |
+| `pnpm format`            | Prettier com escrita             |
+| `pnpm format:check`      | Prettier sem escrita             |
+| `pnpm db:generate`       | Gera migration do Drizzle        |
+| `pnpm db:migrate`        | Aplica migrations no Postgres    |
+| `pnpm db:studio`         | Abre o Drizzle Studio            |
+| `pnpm auth:generate`     | Regenera o schema do better-auth |
+| `pnpm auth:create-admin` | Cria o primeiro administrador    |
+
+## Estrutura
+
+```text
+apps/
+  api/                 Fastify + better-auth + Drizzle
+packages/
+  contracts/           Permissões, contratos de sessão, erros e tipos compartilhados
+  db/                  Schema Drizzle, cliente e migrations
+  eslint-config/       Configuração compartilhada de lint
+  typescript-config/   Configuração compartilhada de TypeScript
+  ui/                  Componentes compartilhados (fase 2)
+infra/
+  docker-compose.yml   Postgres local
+.github/workflows/     CI
 ```
 
-Without global `turbo`:
+## Rotas iniciais
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+- `GET /v1/health` — saúde da API
+- `/v1/auth/*` — better-auth (sessão por cookie; Bearer para o desktop)
+- `GET /v1/store/me` — sessão atual
+- `GET /v1/admin/reports/overview` — exemplo de rota staff com permissão `report:read`
 
-### Develop
+## Convenções
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- Dinheiro em centavos (`bigint` no banco), nunca `float`.
+- IDs de negócio são UUID v7; datas em UTC.
+- Regra de negócio fica só na API; frontends apenas exibem e enviam intenções.
+- Erros seguem um formato inspirado no RFC 9457 com `code` estável e `traceId`.
+- Código, identificadores, comentários e commits em inglês; texto de UI em pt-BR.

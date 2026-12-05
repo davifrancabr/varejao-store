@@ -16,52 +16,62 @@ Guia para agentes que trabalham neste repositório. Leia antes de alterar qualqu
 
 ## 1. Estado atual (leia primeiro)
 
-O repo está no início da migração de um starter Turborepo para o projeto real. Muito do que este arquivo descreve como arquitetura é **alvo**, ainda não implementado.
+A fase 0 (Fundação) está implementada: monorepo, CI, schema base, better-auth com plugin admin, papéis/permissões e convenções de erro. Catálogo, estoque, vitrine, vendas e operação **ainda não existem**.
 
-| Caminho                      | Estado real                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| `apps/api`                   | Apenas `package.json` stub (`"name": "api"`, sem deps, `test` que falha)              |
-| `apps/web`, `apps/desktop`   | Não existem. Foram removidos do starter; as deleções estão sem commit                 |
-| `packages/db`                | Vazio (`.gitkeep`)                                                                    |
-| `packages/contracts`         | Vazio (`.gitkeep`)                                                                    |
-| `packages/auth`              | Vazio (`.gitkeep`); papel ainda não decidido — o spec põe o better-auth em `apps/api` |
-| `packages/ui`                | Componentes de exemplo do starter (`button.tsx` etc.)                                 |
-| `packages/eslint-config`     | Config do starter, renomeada para `@varejao-store/eslint-config`                      |
-| `packages/typescript-config` | Config do starter, renomeada para `@varejao-store/typescript-config`                  |
-| `infra`                      | Vazio (`.gitkeep`); sem docker-compose, CI ou deploy                                  |
+| Caminho                      | Estado real                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `apps/api`                   | Fastify + Zod + Drizzle + better-auth (`@varejao-store/api`); health, `/v1/auth/*`, guardas store/admin e Vitest |
+| `apps/web`, `apps/desktop`   | Não existem ainda                                                                                                |
+| `packages/db`                | Drizzle schema/client + migrations; auth, customer identity, audit e idempotência                                |
+| `packages/contracts`         | Acesso/papéis, schema de sessão, problem details RFC 9457, dinheiro e paginação                                  |
+| `packages/ui`                | Ainda são componentes de exemplo do starter                                                                      |
+| `packages/eslint-config`     | Config compartilhada (`base`, `node`, `next-js`, `react-internal`)                                               |
+| `packages/typescript-config` | Configs compartilhadas (`base`, `nextjs`, `react-library`)                                                       |
+| `infra`                      | `docker-compose.yml` com Postgres 18 (necessário para `uuidv7()`)                                                |
+| `.github/workflows/ci.yml`   | Format, lint, check-types, test, build e migrations em Postgres 18 no GitHub Actions                             |
 
-- Não há web, desktop, testes, CI, migrations ou banco configurado ainda.
-- `README.md` ainda é o boilerplate do Turborepo: **ignore-o**. A fonte de arquitetura é `docs/arquitetura_loja.pdf`.
-- `pnpm-lock.yaml` está desatualizado (ainda lista `apps/docs`, `apps/web` e o escopo `@repo/*`). Rode `pnpm install` para regenerar.
-- `apps/api/package.json` e os pacotes vazios são placeholders; não os trate como implementação existente.
+- Não há web, desktop, e2e nem deploy configurado ainda.
+- O banco local não sobe automaticamente: rode `docker compose -f infra/docker-compose.yml up -d` e aplique as migrations.
+- A fonte de arquitetura continua sendo `docs/arquitetura_loja.pdf`.
+- O `README.md` foi atualizado com o setup real.
 
 ## 2. Comandos reais
 
-Use **pnpm** (nunca npm/yarn). Node `>=24` e pnpm `11.25.0` (ver `package.json`). Rode da raiz.
+Use **pnpm** (nunca npm/yarn). Node `>=24` e pnpm `12.26.0` (ver `package.json`). Rode da raiz.
 
 ```sh
 pnpm install                          # instala/regenera o lockfile
 
 pnpm check-types                      # tsc via turbo (é "check-types", NÃO "typecheck")
 pnpm lint                             # eslint via turbo
-pnpm format                           # prettier --write "**/*.{ts,tsx,md}"
+pnpm test                             # vitest via turbo
+pnpm format                           # prettier --write
+pnpm format:check                     # prettier --check
 pnpm build                            # turbo run build
-pnpm dev                              # turbo run dev
+pnpm dev                              # turbo run dev (API em watch)
 
-pnpm --filter @varejao-store/ui lint
-pnpm --filter @varejao-store/ui check-types
+pnpm db:generate                      # drizzle-kit generate
+pnpm db:migrate                       # drizzle-kit migrate (precisa do Postgres)
+pnpm db:studio                        # drizzle-kit studio
+pnpm auth:generate                    # regenera packages/db/src/schema/auth.ts
+pnpm auth:create-admin --email admin@example.com --password '...' --name 'Admin'
+
+pnpm --filter @varejao-store/api lint
+pnpm --filter @varejao-store/api check-types
+pnpm --filter @varejao-store/api test
 ```
 
-- Só existem os scripts acima. **Ainda não existem** `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm auth:*` nem `pnpm db:*`. Crie-os no `package.json` raiz quando implementar, e atualize este arquivo.
-- `turbo.json` define as tasks `build`, `dev`, `lint`, `check-types`. Não há task `test` ainda.
-- `pnpm dev` e `pnpm build` hoje não executam nada útil: nenhum pacote define `dev`/`build`. Não conclua que estão quebrados.
-- Ao criar app/pacote, adicione scripts `lint`, `check-types` (e `build`/`dev` quando fizer sentido) para o turbo encontrá-los.
-- `pnpm --filter api test` roda o placeholder que sempre falha; substitua quando houver testes de verdade.
+- `turbo.json` define as tasks `build`, `dev`, `lint`, `check-types`, `test`.
+- `pnpm dev`/`pnpm build` hoje executam apenas a API; web/desktop entram nas próximas fases.
+- `pnpm test` roda testes unitários/smoke em `apps/api` e `packages/contracts`. Ainda não há integração com Postgres real/Testcontainers nem Playwright.
+- Ao criar app/pacote, adicione scripts `lint`, `check-types`, `test` (e `build`/`dev` quando fizer sentido) para o turbo encontrá-los.
 
-## 3. Armadilhas conhecidas (conserte ao tocar)
+## 3. Armadilhas conhecidas (considere ao tocar)
 
-- **Escopo inconsistente:** os pacotes se chamam `@varejao-store/*`, mas `packages/ui/tsconfig.json` estende `@repo/typescript-config/react-library.json` e `packages/ui/eslint.config.mjs` importa `@repo/eslint-config/react-internal`. Isso quebra `lint`/`check-types` até corrigir para `@varejao-store/*`.
-- **Lockfile sujo:** importers de `apps/docs` e `apps/web` e dependências `@repo/*` continuam no `pnpm-lock.yaml`. Não recrie esses apps a partir do histórico; eles eram o starter.
+- **Better Auth gera as tabelas de auth:** `pnpm auth:generate` sobrescreve `packages/db/src/schema/auth.ts`. Não edite esse arquivo à mão. O CLI gera `id` como `text`; o runtime grava UUID v7 via `advanced.database.generateId`. As demais tabelas usam `uuid` com `uuidv7()`. Os timestamps das tabelas de auth seguem o template do CLI (`timestamp` sem timezone); tabelas de negócio usam `timestamptz`.
+- **Postgres 18+:** o schema usa `uuidv7()` nativo. O `docker-compose.yml` já usa `postgres:18-alpine`.
+- **Migrations:** revise todo SQL gerado. Triggers e constraints que o Drizzle não modela ficam em migrations custom: `0001_updated_at_triggers.sql` (updated_at) e `0002_auth_role_and_audit_guards.sql` (CHECK de `users.role` e append-only em `audit_logs`). `drizzle-kit generate` não recria esses objetos.
+- **pnpm 12 bloqueia build scripts:** a allowlist fica em `allowBuilds` no `pnpm-workspace.yaml` (hoje só `esbuild`). Não remova sem substituir; sem isso `pnpm install` falha.
 - **Managed block:** o bloco `<!-- BEGIN:turborepo-agent-rules -->` é reescrito pelo turbo. Mantenha-o commitado.
 - Antes de mexer em config do turbo, leia os docs empacotados em `node_modules/turbo` (veja o bloco acima), não confie na memória.
 
@@ -93,7 +103,7 @@ pnpm --filter @varejao-store/ui check-types
 **Autenticação/autorização:**
 
 - Uma tabela `users`; papéis em `users.role`: `customer`, `admin`, `manager`, `stock_clerk`, `sales`. Staff = qualquer um diferente de `customer`.
-- Permissões ficam em código, com `createAccessControl`/`ac.newRole` em `packages/contracts/auth/access.ts` (ainda vazio). A API **impõe por permissão** (`stock: ["adjust"]`), nunca por comparação de nome de papel.
+- Permissões ficam em código, com `createAccessControl`/`ac.newRole` em `packages/contracts/src/auth/access.ts`. A API **impõe por permissão** (`stock: ["adjust"]`), nunca por comparação de nome de papel.
 - Plugins: `admin` (`defaultRole: "customer"`, `adminRoles: ["admin"]`), `twoFactor` (fase 2, staff), `bearer` (desktop).
 - `/v1/auth/*` é do better-auth. `/v1/store/*` exige sessão e filtra por `session.user.id` no repositório (anti-IDOR). `/v1/admin/*` exige sessão + staff + permissão.
 - Web: sessão por cookie. Desktop: token `Bearer` guardado no **cofre do SO via comando Rust**; nunca em `localStorage`.
@@ -128,6 +138,6 @@ pnpm --filter @varejao-store/ui check-types
 ## 6. Referências
 
 - `docs/arquitetura_loja.pdf`: arquitetura, diagramas ER, enums e regras de integridade.
-- `AGENTS.md` (este arquivo) é a fonte das decisões de engenharia enquanto o código não existe.
+- `AGENTS.md` (este arquivo) é a fonte das decisões de engenharia.
 - Docs do Turborepo empacotados em `node_modules/turbo/docs/` (leia antes de mudar `turbo.json`).
-- `README.md` está obsoleto (boilerplate do starter).
+- `README.md`: setup local, scripts e estrutura.
