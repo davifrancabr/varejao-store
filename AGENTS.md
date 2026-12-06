@@ -16,24 +16,25 @@ Guia para agentes que trabalham neste repositório. Leia antes de alterar qualqu
 
 ## 1. Estado atual (leia primeiro)
 
-A fase 0 (Fundação) está implementada: monorepo, CI, schema base, better-auth com plugin admin, papéis/permissões e convenções de erro. Catálogo, estoque, vitrine, vendas e operação **ainda não existem**.
+A base do monorepo, a API, a vitrine web e o esqueleto do back-office desktop estão implementados. Catálogo/estoque têm rotas na API e telas iniciais no desktop; vendas e operação ainda não existem.
 
-| Caminho                      | Estado real                                                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `apps/api`                   | Fastify + Zod + Drizzle + better-auth (`@varejao-store/api`); health, `/v1/auth/*`, guardas store/admin e Vitest |
-| `apps/web`, `apps/desktop`   | Não existem ainda                                                                                                |
-| `packages/db`                | Drizzle schema/client + migrations; auth, customer identity, audit e idempotência                                |
-| `packages/contracts`         | Acesso/papéis, schema de sessão, problem details RFC 9457, dinheiro e paginação                                  |
-| `packages/ui`                | Ainda são componentes de exemplo do starter                                                                      |
-| `packages/eslint-config`     | Config compartilhada (`base`, `node`, `next-js`, `react-internal`)                                               |
-| `packages/typescript-config` | Configs compartilhadas (`base`, `nextjs`, `react-library`)                                                       |
-| `infra`                      | `docker-compose.yml` com Postgres 18 (necessário para `uuidv7()`)                                                |
-| `.github/workflows/ci.yml`   | Format, lint, check-types, test, build e migrations em Postgres 18 no GitHub Actions                             |
+| Caminho                      | Estado real                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/api`                   | Fastify + Zod + Drizzle + better-auth (`@varejao-store/api`); health, `/v1/auth/*`, `/v1/store/*`, `/v1/admin/*`, guardas por permissão e Vitest |
+| `apps/web`                   | Vitrine Next.js (`@varejao-store/web`)                                                                                                           |
+| `apps/desktop`               | Back-office Tauri 2 + Vite + React (`@varejao-store/desktop`); login Bearer, sessão no cofre do SO, dashboard, catálogo e estoque                |
+| `packages/db`                | Drizzle schema/client + migrations; auth, customer identity, audit e idempotência                                                                |
+| `packages/contracts`         | Acesso/papéis, schema de sessão, catálogo/estoque, problem details RFC 9457, dinheiro e paginação                                                |
+| `packages/ui`                | Ainda são componentes de exemplo do starter                                                                                                      |
+| `packages/eslint-config`     | Config compartilhada (`base`, `node`, `next-js`, `react-internal`)                                                                               |
+| `packages/typescript-config` | Configs compartilhadas (`base`, `nextjs`, `react-library`)                                                                                       |
+| `infra`                      | `docker-compose.yml` com Postgres 18 (necessário para `uuidv7()`)                                                                                |
+| `.github/workflows/ci.yml`   | Format, lint, check-types, test, build e migrations em Postgres 18 no GitHub Actions                                                             |
 
-- Não há web, desktop, e2e nem deploy configurado ainda.
+- Vendas, e2e e deploy ainda não estão configurados.
 - O banco local não sobe automaticamente: rode `docker compose -f infra/docker-compose.yml up -d` e aplique as migrations.
 - A fonte de arquitetura continua sendo `docs/arquitetura_loja.pdf`.
-- O `README.md` foi atualizado com o setup real.
+- O `README.md` foi atualizado com o setup real, incluindo o desktop.
 
 ## 2. Comandos reais
 
@@ -47,8 +48,8 @@ pnpm lint                             # eslint via turbo
 pnpm test                             # vitest via turbo
 pnpm format                           # prettier --write
 pnpm format:check                     # prettier --check
-pnpm build                            # turbo run build
-pnpm dev                              # turbo run dev (API em watch)
+pnpm build                            # turbo run build (API, web e bundle Vite do desktop)
+pnpm dev                              # turbo run dev (API, web e Vite do desktop)
 
 pnpm db:generate                      # drizzle-kit generate
 pnpm db:migrate                       # drizzle-kit migrate (precisa do Postgres)
@@ -59,11 +60,17 @@ pnpm auth:create-admin --email admin@example.com --password '...' --name 'Admin'
 pnpm --filter @varejao-store/api lint
 pnpm --filter @varejao-store/api check-types
 pnpm --filter @varejao-store/api test
+
+pnpm --filter @varejao-store/desktop dev        # UI no navegador em :1420
+pnpm --filter @varejao-store/desktop tauri:dev  # app nativo (compila Rust)
+pnpm --filter @varejao-store/desktop tauri:build
+cd apps/desktop/src-tauri && cargo check        # shell Rust/cofre
 ```
 
 - `turbo.json` define as tasks `build`, `dev`, `lint`, `check-types`, `test`.
-- `pnpm dev`/`pnpm build` hoje executam apenas a API; web/desktop entram nas próximas fases.
-- `pnpm test` roda testes unitários/smoke em `apps/api` e `packages/contracts`. Ainda não há integração com Postgres real/Testcontainers nem Playwright.
+- `pnpm dev` sobe API, web e o Vite do desktop, mas **não** abre o app Tauri; use `tauri:dev`.
+- `pnpm build` compila a API e a web e gera o bundle Vite do desktop; o instalador Tauri só sai em `tauri:build`.
+- `pnpm test` roda testes unitários/smoke em `apps/api`, `packages/contracts` e `apps/desktop` (Vitest). Ainda não há integração com Postgres real/Testcontainers nem Playwright.
 - Ao criar app/pacote, adicione scripts `lint`, `check-types`, `test` (e `build`/`dev` quando fizer sentido) para o turbo encontrá-los.
 
 ## 3. Armadilhas conhecidas (considere ao tocar)
@@ -72,6 +79,9 @@ pnpm --filter @varejao-store/api test
 - **Postgres 18+:** o schema usa `uuidv7()` nativo. O `docker-compose.yml` já usa `postgres:18-alpine`.
 - **Migrations:** revise todo SQL gerado. Triggers e constraints que o Drizzle não modela ficam em migrations custom: `0001_updated_at_triggers.sql` (updated_at) e `0002_auth_role_and_audit_guards.sql` (CHECK de `users.role` e append-only em `audit_logs`). `drizzle-kit generate` não recria esses objetos.
 - **pnpm 12 bloqueia build scripts:** a allowlist fica em `allowBuilds` no `pnpm-workspace.yaml` (hoje só `esbuild`). Não remova sem substituir; sem isso `pnpm install` falha.
+- **Token do desktop:** o token Bearer é gravado/lido/limpo pelo cofre do SO via comandos Rust `save_session_token`/`load_session_token`/`clear_session_token` (`apps/desktop/src-tauri/src/lib.rs`, crate `keyring` com backend por SO). Nunca use `localStorage`. Fora do Tauri (navegador, só para dev de UI), o fallback é memória.
+- **CORS do desktop:** o default de `CORS_ORIGINS` em `apps/api/src/env.ts` inclui `http://localhost:1420`, `http://tauri.localhost` e `tauri://localhost`. O login Bearer depende de `Set-Auth-Token` em `exposedHeaders`; sem isso o header não é legível no WebView.
+- **Vite do desktop:** o build usa `target: 'es2022'`; não volte para `safari13`, que quebra o bundle em transformação de destructuring. `apps/desktop/src-tauri/target` e `gen/schemas` ficam fora do git.
 - **Managed block:** o bloco `<!-- BEGIN:turborepo-agent-rules -->` é reescrito pelo turbo. Mantenha-o commitado.
 - Antes de mexer em config do turbo, leia os docs empacotados em `node_modules/turbo` (veja o bloco acima), não confie na memória.
 

@@ -10,7 +10,7 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.url(),
   CORS_ORIGINS: z
     .string()
-    .default('http://localhost:3000')
+    .default('http://localhost:3000,http://localhost:1420,http://tauri.localhost,tauri://localhost')
     .transform(value =>
       value
         .split(',')
