@@ -1,5 +1,5 @@
-import globals from "globals";
-import { config as baseConfig } from "./base.js";
+import globals from 'globals';
+import { config as baseConfig } from './base.js';
 
 /**
  * ESLint configuration for Node.js packages and applications.
@@ -11,8 +11,8 @@ export const config = [
   {
     languageOptions: {
       globals: {
-        ...globals.node,
-      },
-    },
-  },
+        ...globals.node
+      }
+    }
+  }
 ];

@@ -33,11 +33,14 @@ export default async function ProductPage({ params }: Props) {
 
   const mainImage = product.images[0];
   const defaultVariant =
-    product.variants.find((variant) => variant.availableQuantity > 0) ?? product.variants[0];
+    product.variants.find(variant => variant.availableQuantity > 0) ?? product.variants[0];
 
   return (
     <div className="space-y-6">
-      <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ChevronLeft className="size-4" />
         Voltar para produtos
       </Link>
@@ -53,14 +56,18 @@ export default async function ProductPage({ params }: Props) {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-muted-foreground">Sem imagem</div>
+              <div className="flex h-full items-center justify-center text-muted-foreground">
+                Sem imagem
+              </div>
             )}
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="space-y-3">
-            <p className="text-sm font-medium text-muted-foreground">{product.brand?.name ?? 'Varejão'}</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              {product.brand?.name ?? 'Varejão'}
+            </p>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{product.name}</h1>
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-2xl font-semibold">
@@ -86,7 +93,7 @@ export default async function ProductPage({ params }: Props) {
           {defaultVariant ? (
             <div className="rounded-xl border bg-card p-5 shadow-sm">
               <AddToCartForm
-                variants={product.variants.map((variant) => ({
+                variants={product.variants.map(variant => ({
                   id: variant.id,
                   name: variant.name,
                   availableQuantity: variant.availableQuantity,
@@ -104,8 +111,11 @@ export default async function ProductPage({ params }: Props) {
 
           {product.categories.length > 0 ? (
             <div className="flex flex-wrap gap-2">
-              {product.categories.map((category) => (
-                <span key={category.id} className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
+              {product.categories.map(category => (
+                <span
+                  key={category.id}
+                  className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground"
+                >
                   {category.name}
                 </span>
               ))}

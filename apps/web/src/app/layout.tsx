@@ -22,7 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CartMergeOnMount />
           <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur">
             <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-              <Link href="/" className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight text-foreground">
+              <Link
+                href="/"
+                className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight text-foreground"
+              >
                 <span className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Store className="size-5" />
                 </span>

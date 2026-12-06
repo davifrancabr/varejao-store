@@ -14,7 +14,6 @@ import type { StorefrontProductListQuery } from '@varejao-store/contracts/storef
 import { decodeCursor, encodeCursor } from '../../lib/pagination';
 import { AppError, notFound } from '../../lib/errors';
 
-
 function mapImageUrl(storageKey: string): string {
   // Placeholder mapping until object storage/CDN is configured.
   if (storageKey.startsWith('http://') || storageKey.startsWith('https://')) return storageKey;
@@ -100,7 +99,10 @@ export async function listStorefrontProducts(db: Database, query: StorefrontProd
       conditions.push(
         sql`(${products.name} > ${cursor.name} or (${products.name} = ${cursor.name} and ${products.createdAt} < ${cursorDate}) or (${products.name} = ${cursor.name} and ${products.createdAt} = ${cursorDate} and ${products.id} < ${cursor.id}))`
       );
-    } else if ((query.sort === 'price_asc' || query.sort === 'price_desc') && typeof cursor.priceCents === 'number') {
+    } else if (
+      (query.sort === 'price_asc' || query.sort === 'price_desc') &&
+      typeof cursor.priceCents === 'number'
+    ) {
       const cmp = query.sort === 'price_asc' ? sql`>` : sql`<`;
       havingConditions.push(
         sql`(${minPrice} ${cmp} ${cursor.priceCents} or (${minPrice} = ${cursor.priceCents} and ${products.createdAt} < ${cursorDate}) or (${minPrice} = ${cursor.priceCents} and ${products.createdAt} = ${cursorDate} and ${products.id} < ${cursor.id}))`

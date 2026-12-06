@@ -22,9 +22,9 @@ export function encodeCursor(value: CursorPayload): string {
 export function decodeCursor(cursor: string | undefined): CursorPayload | null {
   if (!cursor) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as Partial<
-      CursorPayload
-    >;
+    const parsed = JSON.parse(
+      Buffer.from(cursor, 'base64url').toString('utf8')
+    ) as Partial<CursorPayload>;
     if (typeof parsed.createdAt !== 'string' || typeof parsed.id !== 'string') {
       return null;
     }

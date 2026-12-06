@@ -71,7 +71,7 @@ export default async function HomePage({ searchParams }: Props) {
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="">Todas</option>
-              {categoriesResult.items.map((category) => (
+              {categoriesResult.items.map(category => (
                 <option key={category.id} value={category.slug}>
                   {category.name}
                 </option>
@@ -93,7 +93,9 @@ export default async function HomePage({ searchParams }: Props) {
             </select>
           </div>
           <div className="flex items-end">
-            <Button type="submit" className="w-full md:w-auto">Filtrar</Button>
+            <Button type="submit" className="w-full md:w-auto">
+              Filtrar
+            </Button>
           </div>
         </form>
       </section>
@@ -101,17 +103,21 @@ export default async function HomePage({ searchParams }: Props) {
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight">Produtos</h2>
-          <p className="text-sm text-muted-foreground">{productsResult.items.length} resultado(s)</p>
+          <p className="text-sm text-muted-foreground">
+            {productsResult.items.length} resultado(s)
+          </p>
         </div>
 
         {productsResult.items.length === 0 ? (
           <div className="rounded-xl border border-dashed bg-card px-6 py-12 text-center text-muted-foreground">
             <p className="font-medium text-foreground">Nenhum produto encontrado.</p>
-            <p className="mt-2 text-sm">Se a API estiver rodando e o catálogo tiver produtos ativos, eles aparecem aqui.</p>
+            <p className="mt-2 text-sm">
+              Se a API estiver rodando e o catálogo tiver produtos ativos, eles aparecem aqui.
+            </p>
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {productsResult.items.map((product) => (
+            {productsResult.items.map(product => (
               <Link key={product.id} href={`/products/${product.slug}` as Route} className="group">
                 <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-md">
                   <div className="aspect-[4/3] overflow-hidden bg-muted">
@@ -124,12 +130,18 @@ export default async function HomePage({ searchParams }: Props) {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Sem imagem</div>
+                      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                        Sem imagem
+                      </div>
                     )}
                   </div>
                   <CardHeader className="space-y-2">
-                    <p className="text-sm text-muted-foreground">{product.brand?.name ?? 'Varejão'}</p>
-                    <CardTitle className="font-serif text-xl leading-tight">{product.name}</CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      {product.brand?.name ?? 'Varejão'}
+                    </p>
+                    <CardTitle className="font-serif text-xl leading-tight">
+                      {product.name}
+                    </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div className="flex items-baseline gap-2">

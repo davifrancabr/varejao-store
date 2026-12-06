@@ -36,7 +36,7 @@ async function getCart(): Promise<CartResponse | null> {
   const cookieStore = await cookies();
   const cookieHeader = cookieStore
     .getAll()
-    .map((c) => `${c.name}=${c.value}`)
+    .map(c => `${c.name}=${c.value}`)
     .join('; ');
 
   try {
@@ -58,7 +58,10 @@ export default async function CartPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="size-4" />
           Continuar comprando
         </Link>
@@ -74,7 +77,9 @@ export default async function CartPage() {
             </div>
             <div className="space-y-1">
               <p className="text-lg font-medium">Seu carrinho está vazio</p>
-              <p className="text-sm text-muted-foreground">Quando você adicionar produtos, eles aparecem aqui.</p>
+              <p className="text-sm text-muted-foreground">
+                Quando você adicionar produtos, eles aparecem aqui.
+              </p>
             </div>
             <Button asChild>
               <Link href="/">Ver produtos</Link>
@@ -96,20 +101,33 @@ export default async function CartPage() {
                       <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
                         {item.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={item.imageUrl} alt={item.productName} className="h-full w-full object-cover" />
+                          <img
+                            src={item.imageUrl}
+                            alt={item.productName}
+                            className="h-full w-full object-cover"
+                          />
                         ) : null}
                       </div>
                       <div className="space-y-1">
-                        <Link href={`/products/${item.productSlug}` as Route} className="font-medium hover:underline">
+                        <Link
+                          href={`/products/${item.productSlug}` as Route}
+                          className="font-medium hover:underline"
+                        >
                           {item.productName}
                         </Link>
                         <p className="text-sm text-muted-foreground">{item.variantName}</p>
-                        <p className="text-sm text-muted-foreground">{formatMoney(item.unitPriceCents, item.currency)} cada</p>
-                        {!item.isAvailable ? <Badge variant="secondary">Indisponível no momento</Badge> : null}
+                        <p className="text-sm text-muted-foreground">
+                          {formatMoney(item.unitPriceCents, item.currency)} cada
+                        </p>
+                        {!item.isAvailable ? (
+                          <Badge variant="secondary">Indisponível no momento</Badge>
+                        ) : null}
                       </div>
                     </div>
                     <div className="flex flex-col items-start gap-3 sm:items-end">
-                      <p className="text-base font-semibold">{formatMoney(item.lineTotalCents, item.currency)}</p>
+                      <p className="text-base font-semibold">
+                        {formatMoney(item.lineTotalCents, item.currency)}
+                      </p>
                       <CartItemControls variantId={item.variantId} quantity={item.quantity} />
                     </div>
                   </div>
@@ -130,7 +148,9 @@ export default async function CartPage() {
               <Separator />
               <div className="flex items-center justify-between">
                 <span className="font-medium">Subtotal</span>
-                <span className="text-xl font-semibold">{formatMoney(cart.subtotalCents, cart.currency)}</span>
+                <span className="text-xl font-semibold">
+                  {formatMoney(cart.subtotalCents, cart.currency)}
+                </span>
               </div>
               <p className="text-xs leading-5 text-muted-foreground">
                 Frete e pagamento serão calculados nas próximas etapas do checkout.

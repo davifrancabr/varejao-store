@@ -29,7 +29,7 @@ export function AddToCartForm({
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const selected = variants.find((variant) => variant.id === variantId) ?? variants[0];
+  const selected = variants.find(variant => variant.id === variantId) ?? variants[0];
   const maxQuantity = Math.max(0, Math.min(99, selected?.availableQuantity ?? 0));
   const canBuy = maxQuantity > 0;
 
@@ -44,7 +44,10 @@ export function AddToCartForm({
     });
 
     if (!response.ok) {
-      setMessage({ type: 'error', text: 'Não foi possível adicionar ao carrinho. Tente novamente.' });
+      setMessage({
+        type: 'error',
+        text: 'Não foi possível adicionar ao carrinho. Tente novamente.'
+      });
       return;
     }
 
@@ -62,13 +65,13 @@ export function AddToCartForm({
           <select
             id="variant"
             value={variantId}
-            onChange={(event) => {
+            onChange={event => {
               setVariantId(event.target.value);
               setQuantity(1);
             }}
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {variants.map((variant) => (
+            {variants.map(variant => (
               <option key={variant.id} value={variant.id} disabled={variant.availableQuantity <= 0}>
                 {variant.name} - {formatMoney(variant.priceCents, variant.currency)}
                 {variant.availableQuantity <= 0 ? ' (indisponível)' : ''}
@@ -86,7 +89,7 @@ export function AddToCartForm({
             variant="outline"
             size="icon"
             aria-label="Diminuir quantidade"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            onClick={() => setQuantity(q => Math.max(1, q - 1))}
             disabled={quantity <= 1}
           >
             <Minus className="size-4" />
@@ -97,7 +100,7 @@ export function AddToCartForm({
             min={1}
             max={Math.max(1, maxQuantity)}
             value={quantity}
-            onChange={(event) => {
+            onChange={event => {
               const next = Number(event.target.value || 1);
               setQuantity(Math.min(Math.max(1, next), Math.max(1, maxQuantity)));
             }}
@@ -108,7 +111,7 @@ export function AddToCartForm({
             variant="outline"
             size="icon"
             aria-label="Aumentar quantidade"
-            onClick={() => setQuantity((q) => Math.min(Math.max(1, maxQuantity), q + 1))}
+            onClick={() => setQuantity(q => Math.min(Math.max(1, maxQuantity), q + 1))}
             disabled={quantity >= Math.max(1, maxQuantity)}
           >
             <Plus className="size-4" />
@@ -125,7 +128,11 @@ export function AddToCartForm({
           {isPending ? 'Adicionando...' : 'Adicionar ao carrinho'}
         </Button>
         {message ? (
-          <p className={message.type === 'error' ? 'text-sm text-destructive' : 'text-sm text-primary'}>
+          <p
+            className={
+              message.type === 'error' ? 'text-sm text-destructive' : 'text-sm text-primary'
+            }
+          >
             {message.text}
           </p>
         ) : null}
