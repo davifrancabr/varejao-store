@@ -2,7 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { Minus, Plus, ShoppingCart } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { formatMoney } from '@/lib/format';
 
 type Variant = {
@@ -23,11 +26,12 @@ export function AddToCartForm({
   const router = useRouter();
   const [variantId, setVariantId] = useState(defaultVariantId);
   const [quantity, setQuantity] = useState(1);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const selected = variants.find(variant => variant.id === variantId) ?? variants[0];
-  const canBuy = (selected?.availableQuantity ?? 0) > 0;
+  const selected = variants.find((variant) => variant.id === variantId) ?? variants[0];
+  const maxQuantity = Math.max(0, Math.min(99, selected?.availableQuantity ?? 0));
+  const canBuy = maxQuantity > 0;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,53 +44,91 @@ export function AddToCartForm({
     });
 
     if (!response.ok) {
-      setMessage('Não foi possível adicionar ao carrinho. Tente novamente.');
+      setMessage({ type: 'error', text: 'Não foi possível adicionar ao carrinho. Tente novamente.' });
       return;
     }
 
-    setMessage('Produto adicionado ao carrinho.');
+    setMessage({ type: 'success', text: 'Produto adicionado ao carrinho.' });
     startTransition(() => {
       router.refresh();
     });
   }
 
   return (
-    <form className="stack" onSubmit={onSubmit}>
+    <form className="space-y-5" onSubmit={onSubmit}>
       {variants.length > 1 ? (
-        <label className="stack" style={{ gap: 4 }}>
-          <span className="muted">Variação</span>
+        <div className="space-y-2">
+          <Label htmlFor="variant">Variação</Label>
           <select
+            id="variant"
             value={variantId}
-            onChange={event => setVariantId(event.target.value)}
-            style={{ padding: 10, borderRadius: 10, border: '1px solid var(--line)' }}
+            onChange={(event) => {
+              setVariantId(event.target.value);
+              setQuantity(1);
+            }}
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {variants.map(variant => (
+            {variants.map((variant) => (
               <option key={variant.id} value={variant.id} disabled={variant.availableQuantity <= 0}>
                 {variant.name} - {formatMoney(variant.priceCents, variant.currency)}
                 {variant.availableQuantity <= 0 ? ' (indisponível)' : ''}
               </option>
             ))}
           </select>
-        </label>
+        </div>
       ) : null}
 
-      <label className="stack" style={{ gap: 4, maxWidth: 140 }}>
-        <span className="muted">Quantidade</span>
-        <input
-          type="number"
-          min={1}
-          max={99}
-          value={quantity}
-          onChange={event => setQuantity(Number(event.target.value || 1))}
-          style={{ padding: 10, borderRadius: 10, border: '1px solid var(--line)' }}
-        />
-      </label>
+      <div className="space-y-2">
+        <Label htmlFor="quantity">Quantidade</Label>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Diminuir quantidade"
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            disabled={quantity <= 1}
+          >
+            <Minus className="size-4" />
+          </Button>
+          <input
+            id="quantity"
+            type="number"
+            min={1}
+            max={Math.max(1, maxQuantity)}
+            value={quantity}
+            onChange={(event) => {
+              const next = Number(event.target.value || 1);
+              setQuantity(Math.min(Math.max(1, next), Math.max(1, maxQuantity)));
+            }}
+            className="h-10 w-20 rounded-md border border-input bg-background px-3 py-2 text-center text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Aumentar quantidade"
+            onClick={() => setQuantity((q) => Math.min(Math.max(1, maxQuantity), q + 1))}
+            disabled={quantity >= Math.max(1, maxQuantity)}
+          >
+            <Plus className="size-4" />
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            {maxQuantity > 0 ? `${maxQuantity} disponível(is)` : 'Sem estoque'}
+          </span>
+        </div>
+      </div>
 
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-        <button className="button" type="submit" disabled={!canBuy || isPending}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={!canBuy || isPending} className="min-w-52">
+          <ShoppingCart className="size-4" />
           {isPending ? 'Adicionando...' : 'Adicionar ao carrinho'}
-        </button>
-        {message ? <span className="muted">{message}</span> : null}
+        </Button>
+        {message ? (
+          <p className={message.type === 'error' ? 'text-sm text-destructive' : 'text-sm text-primary'}>
+            {message.text}
+          </p>
+        ) : null}
       </div>
     </form>
   );

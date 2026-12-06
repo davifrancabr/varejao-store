@@ -2,6 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { Minus, Plus, Trash2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 
 export function CartItemControls({ variantId, quantity }: { variantId: string; quantity: number }) {
   const router = useRouter();
@@ -23,35 +26,42 @@ export function CartItemControls({ variantId, quantity }: { variantId: string; q
   }
 
   return (
-    <div className="stack" style={{ gap: 6, alignItems: 'flex-end' }}>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button
-          className="button secondary"
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="icon"
           type="button"
+          aria-label="Diminuir quantidade"
           disabled={isPending}
           onClick={() => update(quantity - 1)}
         >
-          -
-        </button>
-        <span>{quantity}</span>
-        <button
-          className="button secondary"
+          <Minus className="size-4" />
+        </Button>
+        <span className="w-8 text-center text-sm font-medium">{quantity}</span>
+        <Button
+          variant="outline"
+          size="icon"
           type="button"
+          aria-label="Aumentar quantidade"
           disabled={isPending}
           onClick={() => update(quantity + 1)}
         >
-          +
-        </button>
-        <button
-          className="button secondary"
+          <Plus className="size-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
+          aria-label="Remover item"
           disabled={isPending}
           onClick={() => update(0)}
+          className="text-muted-foreground hover:text-destructive"
         >
-          Remover
-        </button>
+          <Trash2 className="size-4" />
+        </Button>
       </div>
-      {error ? <span className="muted">{error}</span> : null}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </div>
   );
 }
