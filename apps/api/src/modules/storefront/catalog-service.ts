@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ilike, inArray, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import {
   brands,
   categories,
@@ -14,11 +14,6 @@ import type { StorefrontProductListQuery } from '@varejao-store/contracts/storef
 import { decodeCursor, encodeCursor } from '../../lib/pagination';
 import { AppError, notFound } from '../../lib/errors';
 
-type ProductRow = typeof products.$inferSelect;
-
-function isPgError(error: unknown): error is { code?: string } {
-  return typeof error === 'object' && error !== null && 'code' in error;
-}
 
 function mapImageUrl(storageKey: string): string {
   // Placeholder mapping until object storage/CDN is configured.
@@ -65,13 +60,16 @@ export async function listStorefrontCategories(db: Database) {
 export async function listStorefrontProducts(db: Database, query: StorefrontProductListQuery) {
   const cursor = decodeCursor(query.cursor);
   if (query.cursor && !cursor) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid cursor');
+  if (cursor && cursor.sort !== query.sort) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Cursor does not match sort');
+  }
 
   const conditions: SQL[] = [eq(products.status, 'active'), isNull(products.deletedAt)];
 
   if (query.search) {
     const pattern = `%${query.search}%`;
     conditions.push(
-      sql`(${products.name} ilike ${pattern} or ${products.description} ilike ${pattern})`
+      sql`(${products.name} ilike ${pattern} or coalesce(${products.description}, '') ilike ${pattern})`
     );
   }
 
@@ -89,14 +87,30 @@ export async function listStorefrontProducts(db: Database, query: StorefrontProd
     );
   }
 
-  // Cursor is only stable for newest sort.
-  if (cursor && query.sort === 'newest') {
-    conditions.push(
-      sql`(${products.createdAt} < ${new Date(cursor.createdAt)} or (${products.createdAt} = ${new Date(cursor.createdAt)} and ${products.id} < ${cursor.id}))`
-    );
+  const minPrice = sql<number>`min(${productVariants.priceCents})`;
+  const havingConditions: SQL[] = [];
+
+  if (cursor) {
+    const cursorDate = new Date(cursor.createdAt);
+    if (query.sort === 'newest') {
+      conditions.push(
+        sql`(${products.createdAt} < ${cursorDate} or (${products.createdAt} = ${cursorDate} and ${products.id} < ${cursor.id}))`
+      );
+    } else if (query.sort === 'name_asc' && typeof cursor.name === 'string') {
+      conditions.push(
+        sql`(${products.name} > ${cursor.name} or (${products.name} = ${cursor.name} and ${products.createdAt} < ${cursorDate}) or (${products.name} = ${cursor.name} and ${products.createdAt} = ${cursorDate} and ${products.id} < ${cursor.id}))`
+      );
+    } else if ((query.sort === 'price_asc' || query.sort === 'price_desc') && typeof cursor.priceCents === 'number') {
+      const cmp = query.sort === 'price_asc' ? sql`>` : sql`<`;
+      havingConditions.push(
+        sql`(${minPrice} ${cmp} ${cursor.priceCents} or (${minPrice} = ${cursor.priceCents} and ${products.createdAt} < ${cursorDate}) or (${minPrice} = ${cursor.priceCents} and ${products.createdAt} = ${cursorDate} and ${products.id} < ${cursor.id}))`
+      );
+    } else {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Invalid cursor');
+    }
   }
 
-  const rows = await db
+  const baseQuery = db
     .select({
       id: products.id,
       name: products.name,
@@ -138,22 +152,19 @@ export async function listStorefrontProducts(db: Database, query: StorefrontProd
       brands.id,
       brands.name,
       brands.slug
-    )
+    );
+
+  const filteredQuery =
+    havingConditions.length > 0 ? baseQuery.having(and(...havingConditions)) : baseQuery;
+
+  const rows = await filteredQuery
     .orderBy(
       ...(query.sort === 'name_asc'
         ? [asc(products.name), desc(products.createdAt), desc(products.id)]
         : query.sort === 'price_asc'
-          ? [
-              asc(sql`min(${productVariants.priceCents})`),
-              desc(products.createdAt),
-              desc(products.id)
-            ]
+          ? [asc(minPrice), desc(products.createdAt), desc(products.id)]
           : query.sort === 'price_desc'
-            ? [
-                desc(sql`min(${productVariants.priceCents})`),
-                desc(products.createdAt),
-                desc(products.id)
-              ]
+            ? [desc(minPrice), desc(products.createdAt), desc(products.id)]
             : [desc(products.createdAt), desc(products.id)])
     )
     .limit(query.limit + 1);
@@ -242,10 +253,17 @@ export async function listStorefrontProducts(db: Database, query: StorefrontProd
   const last = rows.length > query.limit ? pageRows[pageRows.length - 1] : null;
   return {
     items,
-    nextCursor:
-      last && query.sort === 'newest'
-        ? encodeCursor({ createdAt: last.createdAt.toISOString(), id: last.id })
-        : null
+    nextCursor: last
+      ? encodeCursor({
+          sort: query.sort,
+          createdAt: last.createdAt.toISOString(),
+          id: last.id,
+          ...(query.sort === 'name_asc' ? { name: last.name } : {}),
+          ...(query.sort === 'price_asc' || query.sort === 'price_desc'
+            ? { priceCents: last.minPriceCents ?? 0 }
+            : {})
+        })
+      : null
   };
 }
 
