@@ -18,6 +18,7 @@ import type {
 
 import { decodeCursor, encodeCursor } from '../../lib/pagination';
 import { AppError, conflict, notFound } from '../../lib/errors';
+import { recordAudit } from '../../lib/audit';
 
 type WarehouseRow = typeof warehouses.$inferSelect;
 type StockLevelRow = typeof stockLevels.$inferSelect;
@@ -70,13 +71,26 @@ export async function listWarehouses(db: Database) {
   return rows.map(toWarehouse);
 }
 
-export async function createWarehouse(db: Database, input: CreateWarehouseInput) {
+export async function createWarehouse(
+  db: Database,
+  input: CreateWarehouseInput,
+  ctx: { actorId: string; ipAddress?: string | null }
+) {
   try {
     const [row] = await db
       .insert(warehouses)
       .values({ name: input.name, code: input.code, isActive: input.isActive ?? true })
       .returning();
-    return toWarehouse(row!);
+    const warehouse = toWarehouse(row!);
+    await recordAudit(db, {
+      actorId: ctx.actorId,
+      action: 'warehouse.created',
+      entityType: 'warehouse',
+      entityId: warehouse.id,
+      diff: { after: warehouse },
+      ipAddress: ctx.ipAddress ?? null
+    });
+    return warehouse;
   } catch (error) {
     if (isPgError(error) && error.code === '23505') {
       throw conflict('A warehouse with this code already exists');
@@ -85,8 +99,15 @@ export async function createWarehouse(db: Database, input: CreateWarehouseInput)
   }
 }
 
-export async function updateWarehouse(db: Database, id: string, input: UpdateWarehouseInput) {
+export async function updateWarehouse(
+  db: Database,
+  id: string,
+  input: UpdateWarehouseInput,
+  ctx: { actorId: string; ipAddress?: string | null }
+) {
   try {
+    const [beforeRow] = await db.select().from(warehouses).where(eq(warehouses.id, id)).limit(1);
+    if (!beforeRow) throw notFound('Warehouse not found');
     const [row] = await db
       .update(warehouses)
       .set({
@@ -97,7 +118,16 @@ export async function updateWarehouse(db: Database, id: string, input: UpdateWar
       .where(eq(warehouses.id, id))
       .returning();
     if (!row) throw notFound('Warehouse not found');
-    return toWarehouse(row);
+    const warehouse = toWarehouse(row);
+    await recordAudit(db, {
+      actorId: ctx.actorId,
+      action: 'warehouse.updated',
+      entityType: 'warehouse',
+      entityId: warehouse.id,
+      diff: { before: toWarehouse(beforeRow), after: warehouse },
+      ipAddress: ctx.ipAddress ?? null
+    });
+    return warehouse;
   } catch (error) {
     if (isPgError(error) && error.code === '23505') {
       throw conflict('A warehouse with this code already exists');

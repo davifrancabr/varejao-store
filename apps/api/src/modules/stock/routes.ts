@@ -1,4 +1,4 @@
-import {
+﻿import {
   adjustStockSchema,
   createWarehouseSchema,
   stockLevelListQuerySchema,
@@ -23,17 +23,24 @@ export const adminStockRoutes: FastifyPluginAsync = async app => {
 
   app.post('/v1/admin/warehouses', async (request, reply) => {
     const session = await requirePermission(app.auth, request, { stock: ['adjust'] });
-    void session;
     const body = parseWith(createWarehouseSchema, request.body);
-    const warehouse = await stock.createWarehouse(app.db, body);
+    const warehouse = await stock.createWarehouse(app.db, body, {
+      actorId: session.user.id,
+      ipAddress: request.ip
+    });
     return reply.status(201).send({ warehouse });
   });
 
   app.patch('/v1/admin/warehouses/:id', async (request, reply) => {
-    await requirePermission(app.auth, request, { stock: ['adjust'] });
+    const session = await requirePermission(app.auth, request, { stock: ['adjust'] });
     const { id } = parseWith(idParamsSchema, request.params);
     const body = parseWith(updateWarehouseSchema, request.body);
-    return reply.send({ warehouse: await stock.updateWarehouse(app.db, id, body) });
+    return reply.send({
+      warehouse: await stock.updateWarehouse(app.db, id, body, {
+        actorId: session.user.id,
+        ipAddress: request.ip
+      })
+    });
   });
 
   app.get('/v1/admin/stock-levels', async (request, reply) => {
