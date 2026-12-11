@@ -58,7 +58,7 @@ export async function buildApp(env: Env = loadEnv()): Promise<FastifyInstance> {
       'If-Match',
       'X-Request-Id'
     ],
-    exposedHeaders: ['X-Request-Id', 'Set-Auth-Token'],
+    exposedHeaders: ['X-Request-Id', 'Set-Auth-Token', 'Idempotency-Replayed'],
     maxAge: 86_400
   });
 

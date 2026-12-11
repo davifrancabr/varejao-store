@@ -7,6 +7,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 
 import { resolveSession } from '../../lib/auth-guards';
+import { unauthenticated } from '../../lib/errors';
 import { parseWith } from '../../lib/validation';
 import * as cartService from './cart-service';
 import * as catalog from './catalog-service';
@@ -102,14 +103,7 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
   app.post('/v1/store/cart/merge', async (request, reply) => {
     const session = await resolveSession(app.auth as never, request as never);
     if (!session?.user?.id) {
-      return reply.status(401).send({
-        type: 'https://varejao.store/problems/unauthenticated',
-        title: 'Unauthorized',
-        status: 401,
-        code: 'UNAUTHENTICATED',
-        detail: 'Authentication required',
-        traceId: request.id
-      });
+      throw unauthenticated();
     }
     const guestToken = cartService.readGuestToken(
       typeof request.headers.cookie === 'string' ? request.headers.cookie : undefined

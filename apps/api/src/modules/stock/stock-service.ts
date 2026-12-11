@@ -180,49 +180,58 @@ export async function listStockMovements(db: Database, query: StockMovementListQ
 type AdjustStockContext = {
   actorId: string;
   ipAddress?: string | null;
-  idempotencyKey?: string | null;
+  idempotencyKey: string;
 };
 
 function hashRequest(input: unknown): string {
   return JSON.stringify(input);
 }
 
-export async function adjustStock(db: Database, input: AdjustStockInput, ctx: AdjustStockContext) {
+export type AdjustStockResult = {
+  level: ReturnType<typeof toStockLevel>;
+  movement: ReturnType<typeof toMovement>;
+};
+
+export async function adjustStock(
+  db: Database,
+  input: AdjustStockInput,
+  ctx: AdjustStockContext
+): Promise<{ result: AdjustStockResult; replayed: boolean }> {
   try {
     return await db.transaction(async tx => {
-      if (ctx.idempotencyKey) {
-        const scope = 'stock-adjustment';
-        const requestHash = hashRequest(input);
-        const [existing] = await tx
-          .select()
-          .from(idempotencyKeys)
-          .where(and(eq(idempotencyKeys.scope, scope), eq(idempotencyKeys.key, ctx.idempotencyKey)))
-          .for('update')
-          .limit(1);
+      const scope = 'stock-adjustment';
+      const requestHash = hashRequest(input);
+      const [existing] = await tx
+        .select()
+        .from(idempotencyKeys)
+        .where(and(eq(idempotencyKeys.scope, scope), eq(idempotencyKeys.key, ctx.idempotencyKey)))
+        .for('update')
+        .limit(1);
 
-        if (existing) {
-          if (existing.requestHash !== requestHash) {
-            throw new AppError(
-              409,
-              'CONFLICT',
-              'Idempotency key was already used with a different request'
-            );
-          }
-          if (existing.responseBody) {
-            return existing.responseBody as {
-              level: ReturnType<typeof toStockLevel>;
-              movement: ReturnType<typeof toMovement>;
-            };
-          }
-        } else {
-          await tx.insert(idempotencyKeys).values({
-            scope,
-            key: ctx.idempotencyKey,
-            requestHash,
-            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
-          });
+      if (existing) {
+        if (existing.requestHash !== requestHash) {
+          throw new AppError(
+            409,
+            'CONFLICT',
+            'Idempotency key was already used with a different request'
+          );
         }
+        if (existing.responseBody) {
+          return {
+            result: existing.responseBody as AdjustStockResult,
+            replayed: true
+          };
+        }
+        // Key exists but response not stored yet (concurrent/incomplete) - treat as conflict.
+        throw new AppError(409, 'CONFLICT', 'Idempotency key is already being processed');
       }
+
+      await tx.insert(idempotencyKeys).values({
+        scope,
+        key: ctx.idempotencyKey,
+        requestHash,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+      });
 
       const [variant] = await tx
         .select({ id: productVariants.id })
@@ -319,23 +328,24 @@ export async function adjustStock(db: Database, input: AdjustStockInput, ctx: Ad
         ipAddress: ctx.ipAddress ?? null
       });
 
-      const result = { level: toStockLevel(level!), movement: toMovement(movement!) };
+      const result: AdjustStockResult = {
+        level: toStockLevel(level!),
+        movement: toMovement(movement!)
+      };
 
-      if (ctx.idempotencyKey) {
-        await tx
-          .update(idempotencyKeys)
-          .set({ responseStatus: 201, responseBody: result })
-          .where(
-            and(
-              eq(idempotencyKeys.scope, 'stock-adjustment'),
-              eq(idempotencyKeys.key, ctx.idempotencyKey)
-            )
-          );
-      }
+      await tx
+        .update(idempotencyKeys)
+        .set({ responseStatus: 201, responseBody: result })
+        .where(
+          and(eq(idempotencyKeys.scope, scope), eq(idempotencyKeys.key, ctx.idempotencyKey))
+        );
 
-      return result;
+      return { result, replayed: false };
     });
   } catch (error) {
+    if (isPgError(error) && error.code === '23505' && error.constraint?.includes('idempotency')) {
+      throw new AppError(409, 'CONFLICT', 'Idempotency key is already being processed');
+    }
     if (
       isPgError(error) &&
       (error.code === '23514' || error.constraint?.includes('stock_levels'))

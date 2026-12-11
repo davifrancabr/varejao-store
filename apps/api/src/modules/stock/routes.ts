@@ -9,6 +9,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 
 import { requirePermission } from '../../lib/auth-guards';
+import { AppError } from '../../lib/errors';
 import { parseWith } from '../../lib/validation';
 import * as stock from './stock-service';
 
@@ -50,12 +51,29 @@ export const adminStockRoutes: FastifyPluginAsync = async app => {
   app.post('/v1/admin/stock-adjustments', async (request, reply) => {
     const session = await requirePermission(app.auth, request, { stock: ['adjust'] });
     const body = parseWith(adjustStockSchema, request.body);
-    const idempotencyKey = request.headers['idempotency-key'];
-    const result = await stock.adjustStock(app.db, body, {
+    const rawIdempotencyKey = request.headers['idempotency-key'];
+    const idempotencyKey =
+      typeof rawIdempotencyKey === 'string' ? rawIdempotencyKey.trim() : '';
+
+    if (idempotencyKey.length < 1 || idempotencyKey.length > 128) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Idempotency-Key header is required (1-128 characters).', [
+        { field: 'Idempotency-Key', code: 'required', message: 'Required header' }
+      ]);
+    }
+
+    const { result, replayed } = await stock.adjustStock(app.db, body, {
       actorId: session.user.id,
       ipAddress: request.ip,
-      idempotencyKey: typeof idempotencyKey === 'string' ? idempotencyKey : null
+      idempotencyKey
     });
+
+    if (replayed) {
+      return reply
+        .status(200)
+        .header('Idempotency-Replayed', 'true')
+        .send(result);
+    }
+
     return reply.status(201).send(result);
   });
 };
