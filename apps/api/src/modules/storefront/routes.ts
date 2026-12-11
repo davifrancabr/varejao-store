@@ -1,7 +1,8 @@
-import { addCartItemSchema, updateCartItemSchema } from '@varejao-store/contracts/storefront';
 import {
+  addCartItemSchema,
   storefrontCategoryListQuerySchema,
-  storefrontProductListQuerySchema
+  storefrontProductListQuerySchema,
+  updateCartItemSchema
 } from '@varejao-store/contracts/storefront';
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
