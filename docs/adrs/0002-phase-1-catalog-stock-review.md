@@ -93,12 +93,12 @@ A Fase 1 está parcialmente implementada no repositório (schema, rotas admin, s
 
 ## Questões para decisão
 
-- **P1-Q1:** Exigir `Idempotency-Key` obrigatório em `POST /v1/admin/stock-adjustments` já no saneamento da Fase 1?
-- **P1-Q2:** Qual o contrato de replay idempotente (mesmo status 201, ou 200 com header `Idempotent-Replay`)?
-- **P1-Q3:** Adicionar auditoria para todas mutações admin de catálogo/depósito agora?
-- **P1-Q4:** Adotar `If-Match` (além de `version` no body) para updates concorrentes?
-- **P1-Q5:** Como tratar `archived` vs `deletedAt` (fonte única de verdade)?
-- **P1-Q6:** Imagens/opções de variante entram no saneamento da Fase 1 ou ficam para fase posterior?
+- **P1-Q1:** Exigir `Idempotency-Key` obrigatório em `POST /v1/admin/stock-adjustments` já no saneamento da Fase 1? R: Sim.
+- **P1-Q2:** Qual o contrato de replay idempotente (mesmo status 201, ou 200 com header `Idempotent-Replay`)? R: 200 com header.
+- **P1-Q3:** Adicionar auditoria para todas mutações admin de catálogo/depósito agora? R: Sim, implemente os registros.
+- **P1-Q4:** Adotar `If-Match` (além de `version` no body) para updates concorrentes? R: Sim
+- **P1-Q5:** Como tratar `archived` vs `deletedAt` (fonte única de verdade)? R: Mantenha `archived` em vez de `deletedAt`.
+- **P1-Q6:** Imagens/opções de variante entram no saneamento da Fase 1 ou ficam para fase posterior? R: Entra na Fase 1.
 
 ## Ações corretivas recomendadas (saneamento Fase 1)
 
