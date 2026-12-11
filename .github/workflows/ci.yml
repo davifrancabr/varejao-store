@@ -88,3 +88,108 @@ jobs:
 
       - name: Apply migrations
         run: pnpm db:migrate
+
+  integration:
+    name: API integration on Postgres 18
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: varejao
+          POSTGRES_PASSWORD: varejao
+          POSTGRES_DB: varejao
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U varejao -d varejao"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://varejao:varejao@localhost:5432/varejao
+      TEST_DATABASE_URL: postgres://varejao:varejao@localhost:5432/varejao
+      BETTER_AUTH_SECRET: ci-integration-secret-with-at-least-32-characters
+      BETTER_AUTH_URL: http://localhost:3001
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run API integration tests
+        run: pnpm --filter @varejao-store/api test:integration
+
+  e2e:
+    name: Playwright web and desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: varejao
+          POSTGRES_PASSWORD: varejao
+          POSTGRES_DB: varejao
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U varejao -d varejao"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://varejao:varejao@localhost:5432/varejao
+      BETTER_AUTH_SECRET: ci-e2e-secret-with-at-least-32-characters
+      BETTER_AUTH_URL: http://localhost:3001
+      CORS_ORIGINS: http://localhost:1420,http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      VITE_API_BASE_URL: http://localhost:3001
+      E2E_STAFF_EMAIL: e2e-admin@example.com
+      E2E_STAFF_PASSWORD: e2e-admin-password-123
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply migrations
+        run: pnpm db:migrate
+
+      - name: Create E2E staff user
+        run: >-
+          pnpm auth:create-admin
+          --email "$E2E_STAFF_EMAIL"
+          --password "$E2E_STAFF_PASSWORD"
+          --name "E2E Admin"
+          --yes
+
+      - name: Install Playwright browsers
+        run: pnpm --filter @varejao-store/desktop exec playwright install --with-deps chromium
+
+      - name: Desktop E2E
+        run: pnpm --filter @varejao-store/desktop test:e2e
+
+      - name: Web E2E
+        run: pnpm --filter @varejao-store/web test:e2e

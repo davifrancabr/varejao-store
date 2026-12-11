@@ -10,6 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "auth:generate": "auth generate --config auth.config.ts --output ../../packages/db/src/schema/auth.ts --yes",
     "auth:create-admin": "auth create-admin --config auth.config.ts"
   },

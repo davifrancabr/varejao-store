@@ -84,7 +84,7 @@ docs/         Documentação e PDF de arquitetura
 | `pnpm build`                        | Build de API, web e bundle Vite do desktop                          |
 | `pnpm lint`                         | ESLint em todos os pacotes                                          |
 | `pnpm check-types`                  | Typecheck em todos os pacotes                                       |
-| `pnpm test`                         | Testes (Vitest) nos pacotes com testes                              |
+| `pnpm test`                         | Testes unitários (Vitest), sem banco                                |
 | `pnpm format` / `pnpm format:check` | Prettier                                                            |
 | `pnpm db:generate`                  | Gera migration Drizzle (revisar o SQL gerado)                       |
 | `pnpm db:migrate`                   | Aplica migrations                                                   |
@@ -92,6 +92,30 @@ docs/         Documentação e PDF de arquitetura
 | `pnpm auth:generate`                | Regenera o schema do better-auth (`packages/db/src/schema/auth.ts`) |
 
 O Turbo detecta agentes de IA e pode atualizar o bloco gerenciado no `AGENTS.md`. Mantenha-o commitado.
+
+## Testes
+
+```sh
+pnpm test                                          # unitários, sem banco
+pnpm --filter @varejao-store/api test:integration  # API real + Postgres real
+pnpm --filter @varejao-store/web test:e2e          # Playwright (sobe o Next em :3000)
+pnpm --filter @varejao-store/desktop test:e2e      # Playwright (sobe o Vite em :1420)
+```
+
+Os testes de integração exigem `TEST_DATABASE_URL` apontando para um Postgres 18 **descartável**: eles aplicam as migrations e truncam as tabelas. Nunca aponte para um banco com dados reais. Exemplo:
+
+```sh
+docker compose -f infra/docker-compose.yml exec postgres createdb -U varejao varejao_test
+export TEST_DATABASE_URL=postgres://varejao:varejao@localhost:5432/varejao_test
+```
+
+O Playwright precisa dos browsers instalados:
+
+```sh
+pnpm --filter @varejao-store/web exec playwright install chromium
+```
+
+O smoke do desktop não precisa da API. O login E2E só roda quando `E2E_STAFF_EMAIL` e `E2E_STAFF_PASSWORD` estão definidos; nesse caso o Playwright sobe a API automaticamente (com `DATABASE_URL` já migrado e um usuário staff criado).
 
 ## Autenticação e papéis
 

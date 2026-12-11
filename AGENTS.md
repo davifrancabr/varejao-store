@@ -29,9 +29,9 @@ A base do monorepo, a API, a vitrine web e o esqueleto do back-office desktop es
 | `packages/eslint-config`     | Config compartilhada (`base`, `node`, `next-js`, `react-internal`)                                                                               |
 | `packages/typescript-config` | Configs compartilhadas (`base`, `nextjs`, `react-library`)                                                                                       |
 | `infra`                      | `docker-compose.yml` com Postgres 18 (necessário para `uuidv7()`)                                                                                |
-| `.github/workflows/ci.yml`   | Format, lint, check-types, test, build e migrations em Postgres 18 no GitHub Actions                                                             |
+| `.github/workflows/ci.yml`   | Format, lint, check-types, test, build, migrations, testes de integração e Playwright em Postgres 18 no GitHub Actions                           |
 
-- Vendas, e2e e deploy ainda não estão configurados.
+- Vendas e deploy ainda não estão configurados.
 - O banco local não sobe automaticamente: rode `docker compose -f infra/docker-compose.yml up -d` e aplique as migrations.
 - A fonte de arquitetura continua sendo `docs/arquitetura_loja.pdf`.
 - O `README.md` foi atualizado com o setup real, incluindo o desktop.
@@ -60,17 +60,22 @@ pnpm auth:create-admin --email admin@example.com --password '...' --name 'Admin'
 pnpm --filter @varejao-store/api lint
 pnpm --filter @varejao-store/api check-types
 pnpm --filter @varejao-store/api test
+pnpm --filter @varejao-store/api test:integration # precisa de TEST_DATABASE_URL (Postgres 18 descartável)
 
 pnpm --filter @varejao-store/desktop dev        # UI no navegador em :1420
 pnpm --filter @varejao-store/desktop tauri:dev  # app nativo (compila Rust)
 pnpm --filter @varejao-store/desktop tauri:build
+pnpm --filter @varejao-store/desktop test:e2e   # Playwright (sobe o Vite)
+pnpm --filter @varejao-store/web test:e2e       # Playwright (sobe o Next)
 cd apps/desktop/src-tauri && cargo check        # shell Rust/cofre
 ```
 
 - `turbo.json` define as tasks `build`, `dev`, `lint`, `check-types`, `test`.
 - `pnpm dev` sobe API, web e o Vite do desktop, mas **não** abre o app Tauri; use `tauri:dev`.
 - `pnpm build` compila a API e a web e gera o bundle Vite do desktop; o instalador Tauri só sai em `tauri:build`.
-- `pnpm test` roda testes unitários/smoke em `apps/api`, `packages/contracts` e `apps/desktop` (Vitest). Ainda não há integração com Postgres real/Testcontainers nem Playwright.
+- `pnpm test` roda testes unitários/smoke em `apps/api`, `packages/contracts` e `apps/desktop` (Vitest), sem banco.
+- `pnpm --filter @varejao-store/api test:integration` roda contra Postgres real (`TEST_DATABASE_URL`), aplica as migrations e **trunca** as tabelas; use um banco descartável, nunca o de desenvolvimento.
+- `pnpm --filter @varejao-store/{web,desktop} test:e2e` roda o Playwright; o login E2E do desktop exige `E2E_STAFF_EMAIL`/`E2E_STAFF_PASSWORD` e sobe a API automaticamente.
 - Ao criar app/pacote, adicione scripts `lint`, `check-types`, `test` (e `build`/`dev` quando fizer sentido) para o turbo encontrá-los.
 
 ## 3. Armadilhas conhecidas (considere ao tocar)
@@ -139,7 +144,7 @@ cd apps/desktop/src-tauri && cargo check        # shell Rust/cofre
 - Se mudar API, atualize `packages/contracts` (e OpenAPI) antes de web/desktop. Se mudar plugins/campos do better-auth: `auth:generate` → revisar diff → migration. Se criar/mudar permissão, edite `packages/contracts/auth/access.ts` e a matriz de testes.
 - Roadmap: 0 Fundação → 1 Catálogo/estoque → 2 Vitrine → 3 Venda → 4 Operação → 5 Maturidade. Trabalhe na fase atual; não antecipe fases.
 
-**Testes (alvo, ainda inexistentes):** Vitest para regras puras; integração da API com Postgres real/Testcontainers (**não** mocke banco nem auth); matriz de autorização para cada rota `/v1/admin/*` (sem sessão 401, `customer` 403, staff sem permissão 403, com permissão sucesso); teste de concorrência da última unidade de estoque; Playwright para fluxos E2E. Bug corrigido ganha teste que o reproduz.
+**Testes:** Vitest para regras puras (`pnpm test`); integração da API com Postgres real em `apps/api/test/integration` (**não** mocke banco nem auth), incluindo matriz 401/403/sucesso para todas as rotas `/v1/admin/*` e concorrência da última unidade de estoque; Playwright para smoke/E2E de `apps/web` e `apps/desktop`. Bug corrigido ganha teste que o reproduz.
 
 **Definição de pronto (quando a base existir):** `pnpm check-types` e `pnpm lint` passam; testes relevantes passam; migration criada/aplicada se houve schema; contracts/OpenAPI atualizados se houve API; nenhuma regra das seções 4/5 violada; este arquivo atualizado se uma convenção mudou.
 
