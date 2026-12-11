@@ -1,4 +1,4 @@
-import {
+﻿import {
   addCartItemSchema,
   storefrontCategoryListQuerySchema,
   storefrontProductListQuerySchema,
@@ -29,6 +29,8 @@ async function cartContext(app: { auth: unknown }, request: { headers: Record<st
 }
 
 export const storefrontRoutes: FastifyPluginAsync = async app => {
+  const cookieOptions = cartService.createCartCookieOptions(app.config.NODE_ENV);
+
   app.get('/v1/store/categories', async (request, reply) => {
     parseWith(storefrontCategoryListQuerySchema, request.query);
     const items = await catalog.listStorefrontCategories(app.db);
@@ -49,11 +51,7 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const ctx = await cartContext(app, request);
     const result = await cartService.getCart(app.db, ctx);
     if (result.guestToken) {
-      reply.setCookie(
-        cartService.cartCookie.name,
-        result.guestToken,
-        cartService.cartCookie.options
-      );
+      reply.setCookie(cartService.cartCookie.name, result.guestToken, cookieOptions);
     }
     return reply.send({ cart: result.cart });
   });
@@ -63,11 +61,7 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const body = parseWith(addCartItemSchema, request.body);
     const result = await cartService.addCartItem(app.db, ctx, body);
     if (result.guestToken) {
-      reply.setCookie(
-        cartService.cartCookie.name,
-        result.guestToken,
-        cartService.cartCookie.options
-      );
+      reply.setCookie(cartService.cartCookie.name, result.guestToken, cookieOptions);
     }
     return reply.status(201).send({ cart: result.cart });
   });
@@ -78,11 +72,7 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const body = parseWith(updateCartItemSchema, request.body);
     const result = await cartService.updateCartItem(app.db, ctx, variantId, body.quantity);
     if (result.guestToken) {
-      reply.setCookie(
-        cartService.cartCookie.name,
-        result.guestToken,
-        cartService.cartCookie.options
-      );
+      reply.setCookie(cartService.cartCookie.name, result.guestToken, cookieOptions);
     }
     return reply.send({ cart: result.cart });
   });
@@ -92,11 +82,7 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     const { variantId } = parseWith(variantParams, request.params);
     const result = await cartService.removeCartItem(app.db, ctx, variantId);
     if (result.guestToken) {
-      reply.setCookie(
-        cartService.cartCookie.name,
-        result.guestToken,
-        cartService.cartCookie.options
-      );
+      reply.setCookie(cartService.cartCookie.name, result.guestToken, cookieOptions);
     }
     return reply.send({ cart: result.cart });
   });
@@ -112,14 +98,14 @@ export const storefrontRoutes: FastifyPluginAsync = async app => {
     if (!guestToken) {
       const ctx = { customerId: session.user.id as string, guestToken: null };
       const result = await cartService.getCart(app.db, ctx);
-      return reply.send({ cart: result.cart });
+      return reply.send({ cart: result.cart, adjustments: [] });
     }
-    const cart = await cartService.mergeGuestCartIntoCustomer(
+    const merged = await cartService.mergeGuestCartIntoCustomer(
       app.db,
       session.user.id as string,
       guestToken
     );
     reply.clearCookie(cartService.cartCookie.name, { path: '/' });
-    return reply.send({ cart });
+    return reply.send({ cart: merged.cart, adjustments: merged.adjustments });
   });
 };

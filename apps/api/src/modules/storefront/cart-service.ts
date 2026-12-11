@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+﻿import { createHash, randomBytes } from 'node:crypto';
 
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import {
@@ -10,7 +10,7 @@ import {
   stockLevels,
   type Database
 } from '@varejao-store/db';
-import type { Cart } from '@varejao-store/contracts/storefront';
+import type { Cart, CartAdjustment } from '@varejao-store/contracts/storefront';
 
 import { AppError, notFound } from '../../lib/errors';
 
@@ -205,6 +205,7 @@ export type CartContext = {
 export type CartResolution = {
   cart: Cart;
   guestToken?: string; // set when a new guest cart was created
+  adjustments?: CartAdjustment[];
 };
 
 export async function getOrCreateCart(db: Db, ctx: CartContext): Promise<CartResolution> {
@@ -242,6 +243,46 @@ async function ensureCartRow(db: Db, ctx: CartContext) {
   return { cart: created.cart, guestToken: created.token };
 }
 
+async function getVariantAvailability(db: Db, variantId: string) {
+  const [row] = await db
+    .select({
+      id: productVariants.id,
+      isActive: productVariants.isActive,
+      deletedAt: productVariants.deletedAt,
+      productStatus: products.status,
+      productDeletedAt: products.deletedAt,
+      availableQuantity:
+        sql<number>`coalesce(sum(greatest(${stockLevels.onHand} - ${stockLevels.reserved}, 0)), 0)`.mapWith(
+          Number
+        )
+    })
+    .from(productVariants)
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .leftJoin(stockLevels, eq(stockLevels.variantId, productVariants.id))
+    .where(eq(productVariants.id, variantId))
+    .groupBy(
+      productVariants.id,
+      productVariants.isActive,
+      productVariants.deletedAt,
+      products.status,
+      products.deletedAt
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+function assertVariantSellable(variant: Awaited<ReturnType<typeof getVariantAvailability>>) {
+  if (
+    !variant ||
+    variant.deletedAt ||
+    !variant.isActive ||
+    variant.productDeletedAt ||
+    variant.productStatus !== 'active'
+  ) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Variant is not available');
+  }
+}
+
 export async function addCartItem(
   db: Db,
   ctx: CartContext,
@@ -249,28 +290,11 @@ export async function addCartItem(
 ): Promise<CartResolution> {
   return (db as Database).transaction(async tx => {
     const { cart, guestToken } = await ensureCartRow(tx, ctx);
+    const variant = await getVariantAvailability(tx, input.variantId);
+    assertVariantSellable(variant);
 
-    const [variant] = await tx
-      .select({
-        id: productVariants.id,
-        isActive: productVariants.isActive,
-        deletedAt: productVariants.deletedAt,
-        productStatus: products.status,
-        productDeletedAt: products.deletedAt
-      })
-      .from(productVariants)
-      .innerJoin(products, eq(products.id, productVariants.productId))
-      .where(eq(productVariants.id, input.variantId))
-      .limit(1);
-
-    if (
-      !variant ||
-      variant.deletedAt ||
-      !variant.isActive ||
-      variant.productDeletedAt ||
-      variant.productStatus !== 'active'
-    ) {
-      throw new AppError(400, 'VALIDATION_ERROR', 'Variant is not available');
+    if ((variant?.availableQuantity ?? 0) <= 0) {
+      throw new AppError(409, 'CONFLICT', 'Variant is out of stock');
     }
 
     const [existingItem] = await tx
@@ -280,8 +304,15 @@ export async function addCartItem(
       .limit(1);
 
     const nextQty = (existingItem?.quantity ?? 0) + input.quantity;
-    if (nextQty > 99) {
-      throw new AppError(409, 'CONFLICT', 'Cart item quantity limit exceeded');
+    const maxAllowed = Math.min(99, variant!.availableQuantity);
+    if (nextQty > maxAllowed) {
+      throw new AppError(409, 'CONFLICT', 'Requested quantity exceeds available stock', [
+        {
+          field: 'quantity',
+          code: 'insufficient_stock',
+          message: `Only ${variant!.availableQuantity} unit(s) available`
+        }
+      ]);
     }
 
     if (existingItem) {
@@ -325,6 +356,21 @@ export async function updateCartItem(
         .delete(cartItems)
         .where(and(eq(cartItems.cartId, cart.id), eq(cartItems.variantId, variantId)));
     } else {
+      const variant = await getVariantAvailability(tx, variantId);
+      assertVariantSellable(variant);
+      if ((variant?.availableQuantity ?? 0) <= 0) {
+        throw new AppError(409, 'CONFLICT', 'Variant is out of stock');
+      }
+      const maxAllowed = Math.min(99, variant!.availableQuantity);
+      if (quantity > maxAllowed) {
+        throw new AppError(409, 'CONFLICT', 'Requested quantity exceeds available stock', [
+          {
+            field: 'quantity',
+            code: 'insufficient_stock',
+            message: `Only ${variant!.availableQuantity} unit(s) available`
+          }
+        ]);
+      }
       await tx
         .update(cartItems)
         .set({ quantity })
@@ -360,14 +406,14 @@ export async function mergeGuestCartIntoCustomer(
   db: Db,
   customerId: string,
   guestToken: string
-): Promise<Cart> {
+): Promise<{ cart: Cart; adjustments: CartAdjustment[] }> {
   return (db as Database).transaction(async tx => {
     const guest = await getActiveCartByGuestToken(tx, guestToken);
     if (!guest) {
       const customerCart =
         (await getActiveCartByCustomer(tx, customerId)) ??
         (await createCustomerCart(tx, customerId));
-      return loadCartResponse(tx, customerCart);
+      return { cart: await loadCartResponse(tx, customerCart), adjustments: [] };
     }
 
     const customerCart =
@@ -378,13 +424,43 @@ export async function mergeGuestCartIntoCustomer(
       .from(cartItems)
       .where(eq(cartItems.cartId, guest.id));
 
+    const adjustments: CartAdjustment[] = [];
+
     for (const item of guestItems) {
+      const variant = await getVariantAvailability(tx, item.variantId);
+      const isSellable =
+        !!variant &&
+        !variant.deletedAt &&
+        variant.isActive &&
+        !variant.productDeletedAt &&
+        variant.productStatus === 'active';
+      if (!isSellable || (variant?.availableQuantity ?? 0) <= 0) {
+        adjustments.push({
+          variantId: item.variantId,
+          requestedQuantity: item.quantity,
+          appliedQuantity: 0,
+          reason: 'unavailable'
+        });
+        continue;
+      }
+
       const [existing] = await tx
         .select({ quantity: cartItems.quantity })
         .from(cartItems)
         .where(and(eq(cartItems.cartId, customerCart.id), eq(cartItems.variantId, item.variantId)))
         .limit(1);
-      const nextQty = Math.min(99, (existing?.quantity ?? 0) + item.quantity);
+      const requested = (existing?.quantity ?? 0) + item.quantity;
+      const maxAllowed = Math.min(99, variant!.availableQuantity);
+      const nextQty = Math.min(requested, maxAllowed);
+      if (nextQty <= 0) {
+        adjustments.push({
+          variantId: item.variantId,
+          requestedQuantity: item.quantity,
+          appliedQuantity: 0,
+          reason: 'unavailable'
+        });
+        continue;
+      }
       if (existing) {
         await tx
           .update(cartItems)
@@ -399,6 +475,14 @@ export async function mergeGuestCartIntoCustomer(
           quantity: nextQty
         });
       }
+      if (nextQty !== requested) {
+        adjustments.push({
+          variantId: item.variantId,
+          requestedQuantity: item.quantity,
+          appliedQuantity: nextQty - (existing?.quantity ?? 0),
+          reason: 'quantity_clamped'
+        });
+      }
     }
 
     await tx
@@ -406,19 +490,22 @@ export async function mergeGuestCartIntoCustomer(
       .set({ status: 'converted', guestTokenHash: null })
       .where(eq(carts.id, guest.id));
     const [fresh] = await tx.select().from(carts).where(eq(carts.id, customerCart.id)).limit(1);
-    return loadCartResponse(tx, fresh ?? customerCart);
+    return { cart: await loadCartResponse(tx, fresh ?? customerCart), adjustments };
   });
 }
 
-export const cartCookie = {
-  name: CART_COOKIE_NAME,
-  options: {
+export function createCartCookieOptions(nodeEnv: string) {
+  return {
     path: '/',
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure: process.env.NODE_ENV === 'production',
+    secure: nodeEnv === 'production',
     maxAge: CART_TTL_DAYS * 24 * 60 * 60
-  }
+  };
+}
+
+export const cartCookie = {
+  name: CART_COOKIE_NAME
 };
 
 export function readGuestToken(cookieHeader: string | undefined): string | null {

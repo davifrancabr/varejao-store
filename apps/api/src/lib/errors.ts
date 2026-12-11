@@ -1,4 +1,4 @@
-import type { FieldError } from '@varejao-store/contracts';
+﻿import type { FieldError } from '@varejao-store/contracts';
 
 export class AppError extends Error {
   readonly status: number;
@@ -28,4 +28,12 @@ export function notFound(message = 'Resource not found'): AppError {
 
 export function conflict(message = 'The resource conflicts with the current state'): AppError {
   return new AppError(409, 'CONFLICT', message);
+}
+
+export function preconditionRequired(message = 'If-Match header is required'): AppError {
+  return new AppError(428, 'PRECONDITION_REQUIRED', message);
+}
+
+export function preconditionFailed(message = 'Resource version does not match If-Match'): AppError {
+  return new AppError(412, 'PRECONDITION_FAILED', message);
 }

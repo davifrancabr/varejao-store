@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, or, sql, type SQL } from 'drizzle-orm';
+﻿import { and, desc, eq, lt, or, sql, type SQL } from 'drizzle-orm';
 import {
   auditLogs,
   idempotencyKeys,
@@ -209,6 +209,9 @@ export async function adjustStock(
         .limit(1);
 
       if (existing) {
+        if (existing.expiresAt < new Date()) {
+          throw new AppError(409, 'CONFLICT', 'Idempotency key has expired');
+        }
         if (existing.requestHash !== requestHash) {
           throw new AppError(
             409,
@@ -230,7 +233,7 @@ export async function adjustStock(
         scope,
         key: ctx.idempotencyKey,
         requestHash,
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000)
       });
 
       const [variant] = await tx

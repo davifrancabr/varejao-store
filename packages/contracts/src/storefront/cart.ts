@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 
 import { idSchema } from '../catalog/common';
 
@@ -34,6 +34,14 @@ export const cartItemSchema = z.object({
 });
 export type CartItem = z.infer<typeof cartItemSchema>;
 
+export const cartAdjustmentSchema = z.object({
+  variantId: idSchema,
+  requestedQuantity: z.number().int().min(1),
+  appliedQuantity: z.number().int().min(0),
+  reason: z.enum(['quantity_clamped', 'unavailable', 'merged'])
+});
+export type CartAdjustment = z.infer<typeof cartAdjustmentSchema>;
+
 export const cartSchema = z.object({
   id: idSchema,
   status: cartStatusSchema,
@@ -44,3 +52,9 @@ export const cartSchema = z.object({
   updatedAt: z.string().datetime()
 });
 export type Cart = z.infer<typeof cartSchema>;
+
+export const cartResponseSchema = z.object({
+  cart: cartSchema,
+  adjustments: z.array(cartAdjustmentSchema).optional()
+});
+export type CartResponse = z.infer<typeof cartResponseSchema>;

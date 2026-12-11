@@ -1,4 +1,4 @@
-import cors from '@fastify/cors';
+﻿import cors from '@fastify/cors';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import { createDatabase } from '@varejao-store/db';
@@ -65,6 +65,7 @@ export async function buildApp(env: Env = loadEnv()): Promise<FastifyInstance> {
   const database = createDatabase(env.DATABASE_URL);
   const auth = createAuth({ db: database.db, env });
 
+  app.decorate('config', env);
   app.decorate('db', database.db);
   app.decorate('auth', auth);
 
