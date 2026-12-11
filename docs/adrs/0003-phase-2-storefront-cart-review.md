@@ -1,6 +1,6 @@
 # ADR 0003 - Revisão da Fase 2 (Vitrine e Carrinho)
 
-- Status: Proposta (aguardando aprovação)
+- Status: Aprovada (saneamento autorizado; Fase 3 bloqueada até cumprir critérios)
 - Data: 2026-12-11
 - Decisores: time de engenharia
 - Escopo: vitrine pública (catálogo), detalhe de produto, carrinho guest/autenticado, merge de carrinho, proxies web e contratos storefront.

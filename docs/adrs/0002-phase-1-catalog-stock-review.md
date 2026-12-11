@@ -1,6 +1,6 @@
 # ADR 0002 - Revisão da Fase 1 (Catálogo e Estoque)
 
-- Status: Proposta (aguardando aprovação)
+- Status: Aprovada (saneamento autorizado; Fase 3 bloqueada até cumprir critérios)
 - Data: 2026-12-11
 - Decisores: time de engenharia
 - Escopo: catálogo (categorias, marcas, produtos, variantes), estoque (depósitos, saldos, movimentos, ajustes), contratos e UI desktop/admin relacionadas.

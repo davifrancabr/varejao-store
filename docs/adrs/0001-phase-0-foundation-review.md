@@ -1,6 +1,6 @@
 # ADR 0001 - Revisão integrada das Fases 0, 1 e 2
 
-- Status: Proposta (aguardando aprovação)
+- Status: Aprovada (saneamento autorizado; Fase 3 bloqueada até cumprir critérios)
 - Data: 2026-12-11
 - Decisores: time de engenharia
 - Escopo revisado: Fase 0 (fundação), Fase 1 (catálogo/estoque) e Fase 2 (vitrine/carrinho) — monorepo, API, auth/authz, DB/migrations, contratos, desktop, web, CI, testes e aderência ao `AGENTS.md` / `docs/arquitetura_loja.pdf`.
