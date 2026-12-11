@@ -336,9 +336,7 @@ export async function adjustStock(
       await tx
         .update(idempotencyKeys)
         .set({ responseStatus: 201, responseBody: result })
-        .where(
-          and(eq(idempotencyKeys.scope, scope), eq(idempotencyKeys.key, ctx.idempotencyKey))
-        );
+        .where(and(eq(idempotencyKeys.scope, scope), eq(idempotencyKeys.key, ctx.idempotencyKey)));
 
       return { result, replayed: false };
     });

@@ -63,7 +63,15 @@ describe('admin stock routes', () => {
     stockService.adjustStock.mockResolvedValue({
       replayed: false,
       result: {
-        level: { variantId: 'v1', warehouseId: 'w1', onHand: 5, reserved: 0, available: 5, reorderPoint: 0, updatedAt: '2026-01-01T00:00:00.000Z' },
+        level: {
+          variantId: 'v1',
+          warehouseId: 'w1',
+          onHand: 5,
+          reserved: 0,
+          available: 5,
+          reorderPoint: 0,
+          updatedAt: '2026-01-01T00:00:00.000Z'
+        },
         movement: { id: 'm1' }
       }
     });
@@ -93,7 +101,15 @@ describe('admin stock routes', () => {
     stockService.adjustStock.mockResolvedValue({
       replayed: true,
       result: {
-        level: { variantId: 'v1', warehouseId: 'w1', onHand: 5, reserved: 0, available: 5, reorderPoint: 0, updatedAt: '2026-01-01T00:00:00.000Z' },
+        level: {
+          variantId: 'v1',
+          warehouseId: 'w1',
+          onHand: 5,
+          reserved: 0,
+          available: 5,
+          reorderPoint: 0,
+          updatedAt: '2026-01-01T00:00:00.000Z'
+        },
         movement: { id: 'm1' }
       }
     });
