@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -19,7 +19,17 @@ export function CartItemControls({ variantId, quantity }: { variantId: string; q
       body: nextQuantity === 0 ? undefined : JSON.stringify({ quantity: nextQuantity })
     });
     if (!response.ok) {
-      setError('Não foi possível atualizar.');
+      let text = 'Não foi possível atualizar o item.';
+      try {
+        const data = (await response.json()) as {
+          detail?: string;
+          errors?: Array<{ message?: string }>;
+        };
+        text = data.errors?.[0]?.message ?? data.detail ?? text;
+      } catch {
+        // ignore
+      }
+      setError(text);
       return;
     }
     startTransition(() => router.refresh());

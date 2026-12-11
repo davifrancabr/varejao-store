@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -44,10 +44,17 @@ export function AddToCartForm({
     });
 
     if (!response.ok) {
-      setMessage({
-        type: 'error',
-        text: 'Não foi possível adicionar ao carrinho. Tente novamente.'
-      });
+      let text = 'Não foi possível adicionar ao carrinho. Tente novamente.';
+      try {
+        const data = (await response.json()) as {
+          detail?: string;
+          errors?: Array<{ message?: string }>;
+        };
+        text = data.errors?.[0]?.message ?? data.detail ?? text;
+      } catch {
+        // ignore parse errors
+      }
+      setMessage({ type: 'error', text });
       return;
     }
 

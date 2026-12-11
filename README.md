@@ -1,4 +1,4 @@
-# Varejão Store
+﻿# Varejão Store
 
 Monorepo da loja Varejão. A base entrega a API, o schema do banco, a autenticação/autorização, a loja web, o back-office desktop e a CI. Vendas e operação entram nas próximas fases.
 
@@ -59,58 +59,53 @@ O primeiro admin é criado por CLI, não por cadastro público:
 pnpm auth:create-admin --email admin@example.com --password 'senha-forte' --name 'Admin'
 ```
 
-Depois disso, funcionários só podem ser criados por um `admin`.
-
-## Scripts
-
-| Comando                  | O que faz                        |
-| ------------------------ | -------------------------------- |
-| `pnpm dev`               | API, web e desktop em modo watch |
-| `pnpm build`             | Build de todos os apps           |
-| `pnpm lint`              | ESLint em todos os pacotes       |
-| `pnpm check-types`       | TypeScript em todos os pacotes   |
-| `pnpm test`              | Vitest em todos os pacotes       |
-| `pnpm format`            | Prettier com escrita             |
-| `pnpm format:check`      | Prettier sem escrita             |
-| `pnpm db:generate`       | Gera migration do Drizzle        |
-| `pnpm db:migrate`        | Aplica migrations no Postgres    |
-| `pnpm db:studio`         | Abre o Drizzle Studio            |
-| `pnpm auth:generate`     | Regenera o schema do better-auth |
-| `pnpm auth:create-admin` | Cria o primeiro administrador    |
-
-O aplicativo Tauri completo (instalador) é gerado com `pnpm --filter @varejao-store/desktop tauri:build`.
+Você também pode usar as variáveis `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` e `BOOTSTRAP_ADMIN_NAME`.
 
 ## Estrutura
 
 ```text
 apps/
-  api/                 Fastify + better-auth + Drizzle
-  web/                 Vitrine Next.js
-  desktop/             Back-office Tauri 2 + Vite + React
-    src-tauri/         Shell Rust, cofre de credenciais e configuração do Tauri
+  api/        API Fastify (porta 3001)
+  desktop/    Back-office Tauri + Vite/React
+  web/        Vitrine Next.js
 packages/
-  contracts/           Permissões, contratos de sessão, erros e tipos compartilhados
-  db/                  Schema Drizzle, cliente e migrations
-  eslint-config/       Configuração compartilhada de lint
-  typescript-config/   Configuração compartilhada de TypeScript
-  ui/                  Componentes compartilhados (fase 2)
-infra/
-  docker-compose.yml   Postgres local
-.github/workflows/     CI
+  contracts/  Contratos Zod/TS compartilhados (auth, erros, paginação)
+  db/         Drizzle schema, client e migrations
+  ui/         Componentes compartilhados (em evolução)
+infra/        docker-compose (Postgres)
+docs/         Documentação e PDF de arquitetura
 ```
 
-## Rotas principais
+## Scripts
 
-- `GET /v1/health` — saúde da API
-- `/v1/auth/*` — better-auth (sessão por cookie na web; Bearer no desktop)
-- `GET /v1/store/me` — sessão atual
-- `/v1/store/*` — vitrine pública/autenticada
-- `/v1/admin/*` — catálogo, estoque, relatórios e operação (staff com permissão)
+| Comando                             | O que faz                                                           |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                          | Sobe API, web e o Vite do desktop (não abre a janela Tauri)         |
+| `pnpm build`                        | Build de API, web e bundle Vite do desktop                          |
+| `pnpm lint`                         | ESLint em todos os pacotes                                          |
+| `pnpm check-types`                  | Typecheck em todos os pacotes                                       |
+| `pnpm test`                         | Testes (Vitest) nos pacotes com testes                              |
+| `pnpm format` / `pnpm format:check` | Prettier                                                            |
+| `pnpm db:generate`                  | Gera migration Drizzle (revisar o SQL gerado)                       |
+| `pnpm db:migrate`                   | Aplica migrations                                                   |
+| `pnpm db:studio`                    | Drizzle Studio                                                      |
+| `pnpm auth:generate`                | Regenera o schema do better-auth (`packages/db/src/schema/auth.ts`) |
+
+O Turbo detecta agentes de IA e pode atualizar o bloco gerenciado no `AGENTS.md`. Mantenha-o commitado.
+
+## Autenticação e papéis
+
+- Autenticação: better-auth em `/v1/auth/*` (sessão por cookie na web, Bearer no desktop).
+- Papéis: `customer`, `admin`, `manager`, `stock_clerk`, `sales`.
+- A API autoriza por **permissão** (não por nome de papel). Fonte: `packages/contracts/src/auth/access.ts`.
+- Rotas: `/v1/store/*` (cliente autenticado, escopo por `user.id`) e `/v1/admin/*` (staff + permissão).
 
 ## Convenções
 
-- Dinheiro em centavos (`bigint` no banco), nunca `float`.
-- IDs de negócio são UUID v7; datas em UTC.
-- Regra de negócio fica só na API; frontends apenas exibem e enviam intenções.
-- Erros seguem um formato inspirado no RFC 9457 com `code` estável e `traceId`.
-- Código, identificadores, comentários e commits em inglês; texto de UI em pt-BR.
+- Regra de negócio só na API.
+- Dinheiro em centavos (`bigint`) + moeda; nunca `float`.
+- Tabelas/colunas `snake_case`, PK UUID v7, datas `timestamptz` em UTC.
+- Ledgers (`stock_movements`, `audit_logs`, histórico) são append-only.
+- Mudou a API? Atualize `packages/contracts` primeiro.
+- Mudou auth/plugins/campos do better-auth? Rode `pnpm auth:generate`, revise o diff e gere migration.
+- Veja [`AGENTS.md`](./AGENTS.md) para as regras completas.

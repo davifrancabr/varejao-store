@@ -1,4 +1,4 @@
-import type { Route } from 'next';
+﻿import type { Route } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { ArrowLeft, ShoppingBag } from 'lucide-react';
