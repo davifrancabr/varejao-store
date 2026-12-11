@@ -93,12 +93,12 @@ A Fase 2 está parcialmente implementada: API de storefront/carrinho, schema de 
 
 ## Questões para decisão
 
-- **P2-Q1:** O carrinho deve bloquear adição quando `availableQuantity <= 0`? (recomendado: sim, com erro de negócio claro).
-- **P2-Q2:** O merge guest->customer deve ocorrer automaticamente no login da web? onde (API auth hook, callback web, endpoint dedicado)?
-- **P2-Q3:** Como comunicar truncamento de quantidade no merge (erro 409, aviso estruturado, ou `adjustedItems` no payload)?
-- **P2-Q4:** O endpoint `POST /api/cart` (proxy de merge) deve retornar 204, 200 com cart, ou 401 problem details quando sem sessão?
-- **P2-Q5:** Quais SLAs de expiração/limpeza de carrinho/reserva serão adotados antes da Fase 3?
-- **P2-Q6:** A Fase 2 exige suporte a imagens reais (upload/storage) ou placeholder é aceito até fase posterior?
+- **P2-Q1:** O carrinho deve bloquear adição quando `availableQuantity <= 0`? (recomendado: sim, com erro de negócio claro). R: Sim
+- **P2-Q2:** O merge guest->customer deve ocorrer automaticamente no login da web? onde (API auth hook, callback web, endpoint dedicado)? R: Sim, no auth hook.
+- **P2-Q3:** Como comunicar truncamento de quantidade no merge (erro 409, aviso estruturado, ou `adjustedItems` no payload)? R: Aviso estruturado.
+- **P2-Q4:** O endpoint `POST /api/cart` (proxy de merge) deve retornar 204, 200 com cart, ou 401 problem details quando sem sessão? R: 200 com cart.
+- **P2-Q5:** Quais SLAs de expiração/limpeza de carrinho/reserva serão adotados antes da Fase 3? Sem reserva no carrinho(Apenas no checkout por 15 a 30 minutos), expiração do carrinho de 7 a 30 dias para usuarios logados e 24 a 72 horas para visitantes e batch diário ou semanal.
+- **P2-Q6:** A Fase 2 exige suporte a imagens reais (upload/storage) ou placeholder é aceito até fase posterior? R: A definir, nesse momento, mantenha placeholder. Possivelmente no futuro utilize serviço blob da vercel.
 
 ## Ações corretivas recomendadas (saneamento Fase 2)
 

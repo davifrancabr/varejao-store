@@ -123,12 +123,12 @@ Principais bloqueadores transversais:
 
 ## Questões que exigem decisão
 
-- **Q1 (baseline):** aceitar Fases 1/2 como baseline retroativa "não homologada" ou congelar novas features até saneamento?
-- **Q2 (gate de avanço):** Fase 3 só inicia após integração Postgres + matriz authz + concorrência estoque + correção de idempotência + encoding?
-- **Q3 (idempotência):** `Idempotency-Key` obrigatório para ajuste de estoque? formato máximo? replay 200/201/409? TTL?
-- **Q4 (auditoria):** tornar auditoria obrigatória para todo CRUD admin mutável antes da Fase 3?
-- **Q5 (contrato de erro):** padronizar todos os handlers/proxies para RFC 9457 (incluindo bordas Next.js)?
-- **Q6 (estoque no carrinho):** carrinho pode aceitar item sem estoque (apenas warning) ou deve validar disponibilidade na adição? (recomendado: validar regra de negócio na API com política explícita).
+- **Q1 (baseline):** aceitar Fases 1/2 como baseline retroativa "não homologada" ou congelar novas features até saneamento? R: Congela novas features até saneamento.
+- **Q2 (gate de avanço):** Fase 3 só inicia após integração Postgres + matriz authz + concorrência estoque + correção de idempotência + encoding? R: Sim, após integração do Postgres.
+- **Q3 (idempotência):** `Idempotency-Key` obrigatório para ajuste de estoque? formato máximo? replay 200/201/409? TTL? R: 409, TTL 5 a 15 minutos.
+- **Q4 (auditoria):** tornar auditoria obrigatória para todo CRUD admin mutável antes da Fase 3? R: Sim
+- **Q5 (contrato de erro):** padronizar todos os handlers/proxies para RFC 9457 (incluindo bordas Next.js)? R: Sim, padronize os handlers em RFC 9457.
+- **Q6 (estoque no carrinho):** carrinho pode aceitar item sem estoque (apenas warning) ou deve validar disponibilidade na adição? (recomendado: validar regra de negócio na API com política explícita). R: Não, sem produto, não vai para carrinho. Valide regra de negócio na API.
 
 ## Critério de aceite para considerar Fases 0-2 saneadas
 
