@@ -6,9 +6,9 @@ export const brandSchema = z.object({
   name: z.string().min(1).max(120),
   slug: slugSchema,
   isActive: z.boolean(),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-  deletedAt: z.string().datetime().nullable()
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  deletedAt: z.iso.datetime().nullable()
 });
 export type Brand = z.infer<typeof brandSchema>;
 

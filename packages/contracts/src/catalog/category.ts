@@ -9,9 +9,9 @@ export const categorySchema = z.object({
   description: z.string().max(2000).nullable(),
   position: z.number().int().min(0),
   isActive: z.boolean(),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-  deletedAt: z.string().datetime().nullable()
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  deletedAt: z.iso.datetime().nullable()
 });
 export type Category = z.infer<typeof categorySchema>;
 

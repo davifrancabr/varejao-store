@@ -18,9 +18,9 @@ export const productVariantSchema = z.object({
   heightMm: z.number().int().min(0).nullable(),
   depthMm: z.number().int().min(0).nullable(),
   isActive: z.boolean(),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-  deletedAt: z.string().datetime().nullable()
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  deletedAt: z.iso.datetime().nullable()
 });
 export type ProductVariant = z.infer<typeof productVariantSchema>;
 

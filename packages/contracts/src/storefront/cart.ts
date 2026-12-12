@@ -49,7 +49,7 @@ export const cartSchema = z.object({
   items: z.array(cartItemSchema),
   itemCount: z.number().int().min(0),
   subtotalCents: z.number().int().min(0),
-  updatedAt: z.string().datetime()
+  updatedAt: z.iso.datetime()
 });
 export type Cart = z.infer<typeof cartSchema>;
 

@@ -6,8 +6,8 @@ export const warehouseSchema = z.object({
   name: z.string().min(1).max(120),
   code: z.string().min(1).max(40),
   isActive: z.boolean(),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime()
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime()
 });
 export type Warehouse = z.infer<typeof warehouseSchema>;
 
@@ -34,7 +34,7 @@ export const stockLevelSchema = z.object({
   reserved: z.number().int().min(0),
   available: z.number().int(),
   reorderPoint: z.number().int().min(0),
-  updatedAt: z.string().datetime()
+  updatedAt: z.iso.datetime()
 });
 export type StockLevel = z.infer<typeof stockLevelSchema>;
 
@@ -70,7 +70,7 @@ export const stockMovementSchema = z.object({
   referenceId: z.string().nullable(),
   actorId: z.string().nullable(),
   note: z.string().nullable(),
-  createdAt: z.string().datetime()
+  createdAt: z.iso.datetime()
 });
 export type StockMovement = z.infer<typeof stockMovementSchema>;
 

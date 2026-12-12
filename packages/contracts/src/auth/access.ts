@@ -1,5 +1,5 @@
-import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
 import { createAccessControl } from 'better-auth/plugins/access';
+import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
 
 /**
  * Single source of truth for role permissions.

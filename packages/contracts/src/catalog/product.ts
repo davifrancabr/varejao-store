@@ -11,9 +11,9 @@ export const productSchema = z.object({
   seoTitle: z.string().max(200).nullable(),
   seoDescription: z.string().max(500).nullable(),
   version: z.number().int().min(1),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-  deletedAt: z.string().datetime().nullable()
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  deletedAt: z.iso.datetime().nullable()
 });
 export type Product = z.infer<typeof productSchema>;
 

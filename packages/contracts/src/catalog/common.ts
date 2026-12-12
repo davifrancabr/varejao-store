@@ -27,5 +27,5 @@ export const slugSchema = z
   .max(120)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase kebab-case');
 
-export const idSchema = z.string().uuid();
+export const idSchema = z.uuid();
 export type Id = z.infer<typeof idSchema>;
