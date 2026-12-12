@@ -1,8 +1,8 @@
 ﻿'use client';
 
+import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Minus, Plus, ShoppingCart } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -19,10 +19,10 @@ type Variant = {
 export function AddToCartForm({
   variants,
   defaultVariantId
-}: {
+}: Readonly<{
   variants: Variant[];
   defaultVariantId: string;
-}) {
+}>) {
   const router = useRouter();
   const [variantId, setVariantId] = useState(defaultVariantId);
   const [quantity, setQuantity] = useState(1);

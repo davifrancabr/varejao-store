@@ -1,6 +1,6 @@
+import { ShoppingBag, Store } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ShoppingBag, Store } from 'lucide-react';
 
 import { CartMergeOnMount } from '@/components/cart-merge-on-mount';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: 'Vitrine da loja Varejão: produtos, preços e disponibilidade.'
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
       <body>
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               >
                 <span className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Store className="size-5" />
-                </span>
+                </span>{' '}
                 Varejão
               </Link>
               <nav className="flex items-center gap-2" aria-label="Principal">

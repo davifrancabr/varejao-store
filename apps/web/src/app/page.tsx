@@ -1,6 +1,6 @@
+import { Search, SlidersHorizontal } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { Search, SlidersHorizontal } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,7 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export default async function HomePage({ searchParams }: Props) {
+export default async function HomePage({ searchParams }: Readonly<Props>) {
   const sp = await searchParams;
   const query = {
     search: first(sp.search),
@@ -120,7 +120,7 @@ export default async function HomePage({ searchParams }: Props) {
             {productsResult.items.map(product => (
               <Link key={product.id} href={`/products/${product.slug}` as Route} className="group">
                 <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-md">
-                  <div className="aspect-[4/3] overflow-hidden bg-muted">
+                  <div className="aspect-4/3 overflow-hidden bg-muted">
                     {product.primaryImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

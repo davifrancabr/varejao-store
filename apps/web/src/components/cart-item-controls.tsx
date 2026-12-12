@@ -1,12 +1,15 @@
 ﻿'use client';
 
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Minus, Plus, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-export function CartItemControls({ variantId, quantity }: { variantId: string; quantity: number }) {
+export function CartItemControls({
+  variantId,
+  quantity
+}: Readonly<{ variantId: string; quantity: number }>) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
