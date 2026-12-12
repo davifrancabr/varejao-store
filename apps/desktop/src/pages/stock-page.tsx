@@ -229,11 +229,11 @@ function StockLevelsPanel({
   token,
   warehouses,
   warehouseId
-}: {
+}: Readonly<{
   token: string;
   warehouses: Warehouse[];
   warehouseId: string;
-}) {
+}>) {
   const [page, setPage] = useState<CursorPage<StockLevel>>({ items: [], nextCursor: null });
   const [cursors, setCursors] = useState<Array<string | null>>([null]);
   const [isLoading, setIsLoading] = useState(true);
@@ -349,11 +349,11 @@ function StockMovementsPanel({
   token,
   warehouses,
   warehouseId
-}: {
+}: Readonly<{
   token: string;
   warehouses: Warehouse[];
   warehouseId: string;
-}) {
+}>) {
   const [page, setPage] = useState<CursorPage<StockMovement>>({ items: [], nextCursor: null });
   const [cursors, setCursors] = useState<Array<string | null>>([null]);
   const [isLoading, setIsLoading] = useState(true);
@@ -473,12 +473,12 @@ function StockAdjustmentPanel({
   warehouses,
   canReadProducts,
   onAdjusted
-}: {
+}: Readonly<{
   token: string;
   warehouses: Warehouse[];
   canReadProducts: boolean;
   onAdjusted: () => void;
-}) {
+}>) {
   const [variantId, setVariantId] = useState('');
   const [warehouseId, setWarehouseId] = useState(warehouses[0]?.id ?? '');
   const [quantityDelta, setQuantityDelta] = useState('');
@@ -643,11 +643,11 @@ function VariantPicker({
   token,
   value,
   onChange
-}: {
+}: Readonly<{
   token: string;
   value: string;
   onChange: (value: string) => void;
-}) {
+}>) {
   const [search, setSearch] = useState('');
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -716,10 +716,10 @@ function VariantPicker({
 function CreateWarehouseCard({
   token,
   onCreated
-}: {
+}: Readonly<{
   token: string;
   onCreated: (warehouse: Warehouse) => void;
-}) {
+}>) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);

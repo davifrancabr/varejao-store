@@ -37,7 +37,7 @@ const initialState: SessionState = {
   error: null
 };
 
-export function SessionProvider({ children }: { children: ReactNode }) {
+export function SessionProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [state, setState] = useState<SessionState>(initialState);
 
   useEffect(() => {

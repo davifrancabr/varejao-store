@@ -344,11 +344,11 @@ function CreateProductCard({
   token,
   brands,
   onCreated
-}: {
+}: Readonly<{
   token: string;
   brands: Brand[];
   onCreated: () => void;
-}) {
+}>) {
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
